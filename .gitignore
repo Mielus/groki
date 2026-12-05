@@ -1,0 +1,16 @@
+# OS and Xcode
+.DS_Store
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Archives
+*.zip
+
+# Local secrets and private notes (never commit)
+Config.txt
+Config
+Datos-conexion-*.txt
+Prompt-para-Codex-*.txt
+Para-Master-*.txt

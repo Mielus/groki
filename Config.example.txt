@@ -1,0 +1,16 @@
+# Groki connection settings — EXAMPLE ONLY
+# Copy this file to Config.txt (gitignored) and keep your real values there.
+# Enter the same three values in the iPhone app, on the
+# "Conectar con mi asistente" screen. Groki stores them in the Keychain;
+# the apps do not read this file at runtime.
+#
+# Never commit real webhook URLs, bearer tokens, or ntfy topic names.
+
+# HTTPS URL of your Grok Bot routine webhook
+GROKI_WEBHOOK_URL=https://example.com/your-grok-bot-webhook
+
+# Bearer token sent as: Authorization: Bearer <key>
+GROKI_WEBHOOK_KEY=replace-with-your-bearer-token
+
+# ntfy.sh topic name only (not the full https://ntfy.sh/... URL)
+GROKI_NTFY_CHANNEL=your-unique-ntfy-topic

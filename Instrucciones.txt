@@ -1,0 +1,249 @@
+GROKI · TU ASISTENTE EN EL APPLE WATCH
+
+El proyecto preparado se llama MiMascota.xcodeproj. Ya no es el juego de
+barras: la app del iPhone configura la conexión y Groki vive en el reloj.
+Necesitas un iPhone con iOS 17 o posterior y un Apple Watch enlazado con
+watchOS 10 o posterior. Las peticiones requieren conexión a Internet y tu
+asistente debe tener configurados su webhook y su canal de respuestas.
+
+1. ABRIR E INSTALAR
+
+1) Haz doble clic en MiMascota.xcodeproj.
+2) En Xcode, selecciona el icono azul del proyecto en la columna izquierda.
+3) En TARGETS > MiMascota > Signing & Capabilities, selecciona tu equipo
+   (Team) y activa Automatically manage signing.
+4) Repite lo mismo en TARGETS > Watch App y GrokiWidget. Usa el mismo equipo.
+5) Conecta el iPhone al Mac, desbloquéalo y acepta Confiar si lo pide.
+6) En la barra superior, elige el esquema MiMascota y tu iPhone como destino.
+   Pulsa el triángulo Run, o Comando + R.
+7) Para el reloj, elige el esquema Watch App y tu Apple Watch como destino.
+   Pulsa Run. Mantén el reloj desbloqueado y cerca del teléfono.
+   También puedes buscar Groki en la app Watch del iPhone e instalarla
+   desde Aplicaciones disponibles si todavía no aparece en el reloj.
+8) Si Xcode pide activar Modo de desarrollador, sigue su indicación en
+   Ajustes > Privacidad y seguridad del dispositivo y reinícialo.
+
+El proyecto conserva el equipo de firma que ya había. Si Xcode dice que
+el identificador está ocupado, cambia los tres de forma coordinada:
+  MiMascota > Bundle Identifier: tu identificador propio.
+  Watch App > Bundle Identifier: el mismo, seguido de .watchkitapp.
+  GrokiWidget > Bundle Identifier: el del reloj, seguido de .GrokiWidget.
+  Watch App > Build Settings > WKCompanionAppBundleIdentifier: exactamente
+  el identificador de MiMascota. Puedes buscar esa clave en Build Settings.
+No cambies solo uno: el teléfono y el reloj deben quedar asociados.
+
+2. CONECTAR CON TU ASISTENTE
+
+1) Abre Groki en el iPhone. La primera vez verás Conectar con mi asistente.
+   Si ya está configurado, verás Groki está contigo: no debes repetir los
+   datos. Usa Editar conexión únicamente si necesitas cambiarlos.
+2) Escribe la URL HTTPS del webhook, tu clave y el nombre del canal ntfy.
+   En el canal escribe solo su nombre; no pegues la dirección de ntfy.sh.
+3) Guarda la conexión y pulsa Probar conexión. El botón envía un ping.
+4) Espera la contestación real. Un HTTP 200 solo despierta al asistente:
+   la pantalla confirma ¡Groki te ha contestado! cuando llega su mensaje
+   al canal con el identificador de la prueba.
+5) Abre también Groki en el reloj. WatchConnectivity pasa la configuración
+   en cuanto el sistema permite la transferencia. El reloj la conserva.
+
+Los tres datos se guardan en el Keychain de cada dispositivo. No se añaden
+al código, al proyecto ni a sus archivos de configuración. No pegues tu
+clave en Xcode. Si cambias los datos, vuelve a guardarlos en el iPhone.
+
+3. USAR GROKI EN EL RELOJ
+
+La hora del sistema permanece arriba a la derecha y la fecha, incluido
+el día del mes, aparece a la izquierda. La fecha cambia automáticamente.
+Groki es una pantalla circular azul con dos ojos negros y un borde oscuro,
+inspirada en la fotografía del usuario. Respira, se inclina suavemente,
+parpadea y mueve la mirada. Los tres puntos acompañan la espera;
+no son un porcentaje de progreso. No se utilizan imágenes externas.
+La animación se pausa al dejar la app y respeta Reducir movimiento.
+
+PARA HABLAR CON EL IPHONE BLOQUEADO (COMPILACIÓN 6)
+1) Una sola vez, abre Groki en el iPhone, pulsa Activar voz del reloj y
+   permite el reconocimiento de voz. La pantalla comprueba el permiso y
+   si el reconocimiento local en español está disponible.
+2) Deja el iPhone cerca, con Bluetooth o Wi-Fi. Puedes bloquearlo. No
+   fuerces el cierre de Groki desde el selector de apps. Después de
+   reiniciar el iPhone debes desbloquearlo al menos una vez.
+3) Abre Groki en el reloj y toca su cara. La primera vez Apple pedirá
+   permiso para usar el micrófono del reloj. Permítelo.
+4) Empieza a hablar cuando aparezca Grabando. La grabación ocurre dentro
+   de Groki, sin abrir el selector de dictado de Apple.
+5) Una pausa de dos segundos tras detectar tu voz termina la grabación.
+   También puedes tocar la cara o Terminar. El máximo es de 20 segundos.
+   Si no se detecta voz, se cancela a los seis segundos sin enviar nada.
+6) El audio se manda inmediatamente al iPhone enlazado. WatchConnectivity
+   puede despertar su app en segundo plano; el reconocimiento se solicita
+   exclusivamente en el dispositivo, en español, con un límite de tiempo.
+   El archivo temporal se borra al terminar. No hay colas de audio.
+7) Solo el texto final, hasta 500 caracteres, se envía a Grok Bot mediante
+   el webhook ya configurado. La respuesta se consulta como antes.
+8) Para cancelar sin enviar, toca el recuadro que dice Toca aquí para
+   cancelar. Salir de la app del reloj también cancela la captura o la
+   transcripción pendiente. Una tarea ya enviada a Grok Bot puede continuar.
+
+Si el iPhone no responde, faltan permisos o no admite voz local en español,
+Groki lo indica y no envía ninguna tarea. Puedes escribir o usar los tres
+puntos > Dictado de Apple, que conserva el selector del sistema como
+alternativa. Mantén Groki abierto en el reloj durante la conversación.
+
+La ejecución en segundo plano depende de iOS: compilar y pasar las pruebas
+no verifica por sí solo que funcione con este iPhone bloqueado. Hace falta
+probar una frase real después de conceder los permisos. No se ha confirmado
+esa prueba física todavía.
+
+PARA ESCRIBIR
+1) Pulsa el botón redondo del teclado y toca el campo Escribe a Groki.
+2) Escribe con las opciones que ofrece tu reloj. Según el modelo y el
+   idioma, puede aparecer teclado, escritura a mano o dictado. También
+   puedes usar el aviso de teclado del iPhone enlazado y cercano.
+3) Revisa tu mensaje y pulsa Enviar. El límite es de 500 caracteres.
+   Cerrar la pantalla sin pulsar Enviar no manda ninguna petición y
+   conserva el borrador mientras la app siga abierta.
+
+PARA LEER O ESCUCHAR
+- Groki está en silencio por defecto y nunca lee una respuesta solo.
+- Toca el recuadro de la respuesta para leerla completa. Dentro, pulsa
+  Escuchar para oírla con voz española; sus ojos y su brillo se animan
+  mientras habla, conservando la cara sin boca de la referencia.
+- Desliza hacia arriba sobre Groki, o pulsa los tres puntos y Conversación,
+  para ver las últimas diez frases.
+  Cada respuesta tiene su propio botón Escuchar.
+- Toca los tres puntos para abrir Ajustes. Detener voz corta
+  la reproducción. Al salir de Groki también se detiene la voz.
+- Si falla el envío, pulsa Reintentar cuando quieras. No hay colas ni
+  reenvíos automáticos. Enviar de nuevo crea una petición nueva.
+- Si pasan tres minutos sin respuesta aparece:
+  «Me está costando… te lo dejo en el chat».
+- Mientras esperas, Hablar cambia a Ver progreso. Puedes abrirlo y elegir
+  Dejar de esperar. Esto libera la app, pero no cancela la tarea ya enviada
+  a Grok Bot. No se reenvía nada automáticamente.
+- El teclado permite preparar un borrador mientras llega la respuesta.
+  Solo se puede enviar cuando termina la petición anterior.
+
+PONER LA CARITA EN LA ESFERA
+1) Mantén pulsada la esfera del Apple Watch y pulsa Editar.
+2) Busca Complicaciones, toca un hueco circular o rectangular compatible
+   y elige Groki. Pulsa la corona para guardar.
+3) Toca la carita para abrir la app y hablar o escribir.
+También puedes añadir Groki a la pila de widgets del reloj. Es un acceso
+rápido estático; no muestra una respuesta ni consulta el canal por sí solo.
+La hora de la esfera y sus otros datos permanecen a tu gusto.
+
+AVISOS CUANDO ESTÁS EN OTRA APP
+En Ajustes de Groki puedes activar avisos sin sonido. Solo se crea un
+aviso cuando ha llegado una respuesta real, y su texto no revela la
+conversación. Los avisos y vibraciones dependen de los ajustes del reloj.
+
+Mantén Groki abierto durante la espera: watchOS puede suspender la app
+al salir o bajar la muñeca. El aviso local funciona únicamente si la
+respuesta llega mientras la app todavía puede ejecutarse. Para avisarte
+con Groki cerrado o suspendido hace falta que Grok Bot envíe una
+notificación remota de Apple. Esa integración del servidor no está hecha:
+no tenemos acceso a la configuración ni al código de Grok Bot.
+Las tareas ya enviadas pueden seguir ejecutándose en el asistente.
+
+4. SIMULADOR Y PRUEBAS
+
+Para abrir la pantalla del iPhone:
+  En Xcode selecciona MiMascota, un iPhone simulado y pulsa Run.
+
+Para abrir la del reloj:
+  Selecciona Watch App, un Apple Watch simulado y pulsa Run.
+
+Para las pruebas automáticas:
+  Selecciona MiMascota y un iPhone simulado; pulsa Comando + U.
+  El target GrokiTests comprueba la construcción del mensaje, la lectura
+  de ntfy y el descarte de respuestas que pertenecen a otra petición.
+  Las pruebas de red usan un transporte simulado y datos ficticios.
+
+Si no tienes un simulador de reloj disponible, Xcode > Settings >
+Components permite descargar watchOS. Para verificar WatchConnectivity
+con simuladores, el iPhone y el Apple Watch deben estar enlazados dentro
+de Xcode > Window > Devices and Simulators. La entrega en segundo plano,
+el dictado y el audio deben comprobarse también con los dispositivos reales.
+
+5. ORGANIZACIÓN DE LOS ARCHIVOS
+
+MiMascota/              Pantalla de conexión del iPhone.
+GrokiWatch/            Hora, dibujo, voz, escritura, avisos e historial.
+GrokiWidget/           Carita para la esfera y la pila de widgets.
+Shared/                Mensajes, conexión, Keychain y sincronización.
+Tests/                 Pruebas automáticas.
+MiMascota.xcodeproj/    Targets y esquemas de Xcode.
+
+PetModel.swift, PetStore.swift y NotificationManager.swift se conservan
+como archivos antiguos y ya no se compilan en las apps. ModelChecks.swift
+es la comprobación antigua de la mascota y no forma parte de GrokiTests.
+
+Se incluye una complicación circular y un widget rectangular.
+La versión 1.0 (compilación 2) se ha instalado y abierto en el iPhone 17 Pro
+y el Apple Watch Series 11 del usuario el 5 de octubre de 2026.
+La instalación en ambos dispositivos se ha confirmado con devicectl.
+La versión 1.0 (compilación 3), del 15 de octubre de 2026, renueva la cara,
+los botones y la navegación. Está compilada y firmada para los dispositivos.
+Su instalación quedó pendiente ese día porque el Mac no detectaba los
+dispositivos. Esta compilación ha sido sustituida por la compilación 4.
+
+La versión 1.0 (compilación 4), del 16 de octubre de 2026, incorpora la cara
+circular azul animada y actualiza el dibujo del iPhone y la complicación.
+Compila para simuladores y dispositivos con firma válida. Se ha instalado
+y verificado la compilación 4 tanto en el iPhone como en el Apple Watch
+del usuario. Tras restablecerse la conexión, devicectl confirmó la versión
+1.0, compilación 4, instalada en el reloj el 16 de octubre de 2026.
+Un toque en la cara de la pantalla principal abre la entrada de Apple;
+no hay que pulsar además Hablar. El reloj del usuario muestra primero un
+selector: este comportamiento está confirmado y no está resuelto todavía.
+La confirmación del dictado envía el mensaje.
+Queda comprobar en el reloj físico el dictado, la voz, las vibraciones y
+la respuesta real de Grok Bot con esta nueva versión.
+
+La compilación 5 añade el icono azul de la app para iPhone y Apple Watch.
+Se genera a partir de GrokiCharacter con Tools/RenderAppIcon.swift y se
+incluye en los catálogos Assets.xcassets/AppIcon.appiconset de ambas apps.
+La compilación para simuladores y dispositivos ha terminado correctamente.
+La actualización del iPhone se ha instalado. La instalación directa en
+el Apple Watch ha vuelto a fallar por conexión; no se da por confirmada.
+Esta compilación NO soluciona el arranque automático del micrófono: queda
+pendiente elegir una vía de transcripción que permita quitar el selector.
+
+COMPROBACIÓN REALIZADA
+
+Los targets de iOS y watchOS compilan con xcodebuild en Swift 6 y
+concurrencia estricta, sin errores ni avisos de concurrencia.
+GrokiTests ha ejecutado 17 pruebas en el simulador de iPhone: 17 correctas.
+Las 17 pruebas se han vuelto a ejecutar con la compilación 4, sin fallos.
+Incluyen cancelar el dictado, ignorar su resultado tardío y aceptar una
+sola vez el resultado de la sesión actual.
+También se han abierto y revisado visualmente las pantallas en simuladores.
+La comprobación manual del teclado con «Hola» se hizo en la compilación 2.
+El control de la ventana del simulador no respondió durante la revisión de
+la compilación 3; no se da por probada su navegación táctil completa.
+Capturas/Groki-v3-reloj.png y Groki-v3-iphone.png muestran la nueva versión.
+Estas capturas de la compilación 3 conservan el diseño verde anterior.
+Capturas/Groki-v4-azul.png muestra el diseño azul actual.
+Capturas/Groki-azul-animado.mp4 es una grabación real del simulador de
+18 segundos, con parpadeo, respiración y movimiento de la mirada.
+El nuevo widget está compilado e incluido en la app del reloj; su aparición
+en las esferas y la pila debe comprobarse en el reloj físico.
+Los avisos de Xcode sobre no extraer metadatos de AppIntents no afectan
+a la compilación; esta app no incluye AppIntents.
+
+COMPILACIÓN 6 · VOZ DIRECTA
+
+Implementa grabación en watchOS, detección de pausa y transcripción local
+mediante el iPhone enlazado, sin cambiar el webhook ni añadir claves.
+El icono azul está incluido. Los targets compilan para simulador y para
+dispositivos, sin errores ni avisos de concurrencia. Las 26 pruebas han
+pasado, incluidas nueve nuevas sobre límites de audio, identificación de
+respuestas, silencio, pausas y duración máxima. Las pruebas de red usan
+transporte simulado y no ejecutan tareas en Grok Bot.
+La activación inicial del permiso y la prueba con el iPhone bloqueado
+quedan pendientes de la intervención del usuario.
+La compilación 6 está instalada, abierta y verificada en el iPhone.
+Su instalación en el reloj está pendiente: el Mac no ha logrado establecer
+la conexión en los dos intentos realizados. El reloj puede seguir teniendo
+la compilación 4, que abre el selector de Apple. No se debe dar por probado
+el nuevo flujo hasta instalar la compilación 6 en el reloj y probar la voz.

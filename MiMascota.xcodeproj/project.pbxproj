@@ -1,0 +1,1039 @@
+// !$*UTF8*$!
+{
+	"classes" = {
+	};
+	"objectVersion" = "56";
+	"archiveVersion" = "1";
+	"objects" = {
+"F60000000000000000000001" = { "isa" = "PBXFileReference"; "path" = "VoiceProtocol.swift"; "lastKnownFileType" = "sourcecode.swift"; "sourceTree" = "<group>"; };
+"F60000000000000000000011" = { "isa" = "PBXBuildFile"; "fileRef" = "F60000000000000000000001"; };
+"F60000000000000000000012" = { "isa" = "PBXBuildFile"; "fileRef" = "F60000000000000000000001"; };
+"F60000000000000000000013" = { "isa" = "PBXBuildFile"; "fileRef" = "F60000000000000000000001"; };
+"F60000000000000000000002" = { "isa" = "PBXFileReference"; "path" = "LocalVoiceTranscriber.swift"; "lastKnownFileType" = "sourcecode.swift"; "sourceTree" = "<group>"; };
+"F60000000000000000000014" = { "isa" = "PBXBuildFile"; "fileRef" = "F60000000000000000000002"; };
+"F60000000000000000000003" = { "isa" = "PBXFileReference"; "path" = "WatchVoiceRecorder.swift"; "lastKnownFileType" = "sourcecode.swift"; "sourceTree" = "<group>"; };
+"F60000000000000000000015" = { "isa" = "PBXBuildFile"; "fileRef" = "F60000000000000000000003"; };
+        "F50000000000000000000001" = { "isa" = "PBXFileReference"; "path" = "Assets.xcassets"; "lastKnownFileType" = "folder.assetcatalog"; "sourceTree" = "<group>"; };
+        "F50000000000000000000002" = { "isa" = "PBXFileReference"; "path" = "Assets.xcassets"; "lastKnownFileType" = "folder.assetcatalog"; "sourceTree" = "<group>"; };
+        "F50000000000000000000003" = { "isa" = "PBXBuildFile"; "fileRef" = "F50000000000000000000001"; };
+        "F50000000000000000000004" = { "isa" = "PBXBuildFile"; "fileRef" = "F50000000000000000000002"; };
+
+		"F30000000000000000000001" = { "isa" = "PBXBuildFile"; "fileRef" = "B2000000000000000000000D"; };
+		"A80000000000000000000002" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+				"CLANG_WARN_SUSPICIOUS_MOVE" = "YES";
+				"CLANG_ENABLE_OBJC_ARC" = "YES";
+				"GCC_WARN_UNDECLARED_SELECTOR" = "YES";
+				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
+				"CLANG_WARN__DUPLICATE_METHOD_MATCH" = "YES";
+				"SWIFT_COMPILATION_MODE" = "wholemodule";
+				"CLANG_WARN_INFINITE_RECURSION" = "YES";
+				"SDKROOT" = "iphoneos";
+				"CLANG_WARN_BOOL_CONVERSION" = "YES";
+				"CLANG_WARN_UNREACHABLE_CODE" = "YES";
+				"ENABLE_STRICT_OBJC_MSGSEND" = "YES";
+				"CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING" = "YES";
+				"CLANG_WARN_STRICT_PROTOTYPES" = "YES";
+				"CLANG_WARN_ENUM_CONVERSION" = "YES";
+				"GCC_WARN_64_TO_32_BIT_CONVERSION" = "YES";
+				"CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER" = "YES";
+				"STRING_CATALOG_GENERATE_SYMBOLS" = "YES";
+				"GCC_WARN_UNINITIALIZED_AUTOS" = "YES";
+				"CLANG_WARN_EMPTY_BODY" = "YES";
+				"GCC_WARN_ABOUT_RETURN_TYPE" = "YES";
+				"CLANG_WARN_COMMA" = "YES";
+				"GCC_C_LANGUAGE_STANDARD" = "gnu17";
+				"GCC_WARN_UNUSED_VARIABLE" = "YES";
+				"CLANG_WARN_RANGE_LOOP_ANALYSIS" = "YES";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"GCC_NO_COMMON_BLOCKS" = "YES";
+				"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
+				"CLANG_WARN_INT_CONVERSION" = "YES";
+				"ALWAYS_SEARCH_USER_PATHS" = "NO";
+				"COPY_PHASE_STRIP" = "NO";
+				"CLANG_WARN_CONSTANT_CONVERSION" = "YES";
+				"CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+				"CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED" = "YES";
+				"CLANG_WARN_NON_LITERAL_NULL_CONVERSION" = "YES";
+				"VALIDATE_PRODUCT" = "YES";
+				"GCC_WARN_UNUSED_FUNCTION" = "YES";
+				"CLANG_WARN_OBJC_LITERAL_CONVERSION" = "YES";
+				"DEVELOPMENT_TEAM" = "7LGKCKMQCS";
+				"CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF" = "YES";
+			};
+			"name" = "Release";
+		};
+		"A20000000000000000000003" = {
+			"path" = "PetStore.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"B10000000000000000000024" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B20000000000000000000004";
+		};
+		"B20000000000000000000001" = {
+			"path" = "AssistantProtocol.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"A20000000000000000000004" = {
+			"path" = "NotificationManager.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"A80000000000000000000003" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"MARKETING_VERSION" = "1.0";
+				"SWIFT_DEFAULT_ACTOR_ISOLATION" = "nonisolated";
+				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
+				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.productivity";
+				"CURRENT_PROJECT_VERSION" = "6";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.mimascota";
+"INFOPLIST_KEY_NSSpeechRecognitionUsageDescription" = "Groki convierte en texto, dentro de este iPhone, las frases grabadas en tu Apple Watch. No envía el audio a servicios de transcripción.";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Groki";
+				"SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD" = "NO";
+				"INFOPLIST_KEY_UILaunchScreen_Generation" = "YES";
+				"SUPPORTS_MACCATALYST" = "NO";
+				"TARGETED_DEVICE_FAMILY" = "1";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"SWIFT_VERSION" = "6.0";
+				"SWIFT_STRICT_CONCURRENCY" = "complete";
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents" = "YES";
+				"INFOPLIST_KEY_UISupportedInterfaceOrientations" = "UIInterfaceOrientationPortrait";
+				"ENABLE_PREVIEWS" = "YES";
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation" = "YES";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+			};
+			"name" = "Debug";
+		};
+		"B1000000000000000000001F" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B20000000000000000000015";
+		};
+		"B50000000000000000000001" = {
+			"buildConfigurationList" = "B90000000000000000000001";
+			"productReference" = "B2000000000000000000001E";
+			"productType" = "com.apple.product-type.application";
+			"productName" = "GrokiWatch";
+			"isa" = "PBXNativeTarget";
+			"buildPhases" = (
+				"B70000000000000000000001",
+				"B70000000000000000000002",
+				"B70000000000000000000003",
+				"7C08A09A2C9E4E3E85EDDFAA",
+			);
+			"dependencies" = (
+				"042D353F4AB841B2842AA5FB",
+			);
+			"name" = "Watch App";
+			"buildRules" = (
+			);
+		};
+		"B20000000000000000000002" = {
+			"path" = "AssistantClient.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"A20000000000000000000005" = {
+			"path" = "ContentView.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"A80000000000000000000004" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"MARKETING_VERSION" = "1.0";
+				"SWIFT_DEFAULT_ACTOR_ISOLATION" = "nonisolated";
+				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
+				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.productivity";
+				"CURRENT_PROJECT_VERSION" = "6";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.mimascota";
+"INFOPLIST_KEY_NSSpeechRecognitionUsageDescription" = "Groki convierte en texto, dentro de este iPhone, las frases grabadas en tu Apple Watch. No envía el audio a servicios de transcripción.";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Groki";
+				"SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD" = "NO";
+				"INFOPLIST_KEY_UILaunchScreen_Generation" = "YES";
+				"SUPPORTS_MACCATALYST" = "NO";
+				"TARGETED_DEVICE_FAMILY" = "1";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"SWIFT_VERSION" = "6.0";
+				"SWIFT_STRICT_CONCURRENCY" = "complete";
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents" = "YES";
+				"INFOPLIST_KEY_UISupportedInterfaceOrientations" = "UIInterfaceOrientationPortrait";
+				"ENABLE_PREVIEWS" = "YES";
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation" = "YES";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+			};
+			"name" = "Release";
+		};
+		"B50000000000000000000002" = {
+			"buildConfigurationList" = "B90000000000000000000002";
+			"productReference" = "B2000000000000000000001F";
+			"productType" = "com.apple.product-type.bundle.unit-test";
+			"productName" = "GrokiTests";
+			"isa" = "PBXNativeTarget";
+			"buildPhases" = (
+				"B70000000000000000000004",
+				"B70000000000000000000005",
+				"B70000000000000000000006",
+			);
+			"dependencies" = (
+			);
+			"name" = "GrokiTests";
+			"buildRules" = (
+			);
+		};
+		"A10000000000000000000001" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "A20000000000000000000001";
+		};
+		"B80000000000000000000002" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"MARKETING_VERSION" = "1.0";
+				"DEVELOPMENT_TEAM" = "7LGKCKMQCS";
+				"SUPPORTED_PLATFORMS" = "watchos watchsimulator";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.mimascota.watchkitapp";
+"INFOPLIST_KEY_NSMicrophoneUsageDescription" = "Groki graba tu voz solo cuando tocas su cara para enviar tu petición al asistente.";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
+				"SWIFT_DEFAULT_ACTOR_ISOLATION" = "nonisolated";
+				"CURRENT_PROJECT_VERSION" = "6";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Groki";
+				"INFOPLIST_KEY_WKCompanionAppBundleIdentifier" = "com.example.mimascota";
+				"TARGETED_DEVICE_FAMILY" = "4";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"WATCHOS_DEPLOYMENT_TARGET" = "10.0";
+				"SDKROOT" = "watchos";
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"SWIFT_VERSION" = "6.0";
+				"SWIFT_STRICT_CONCURRENCY" = "complete";
+				"PRODUCT_NAME" = "GrokiWatch";
+				"INFOPLIST_KEY_WKApplication" = "YES";
+				"INFOPLIST_KEY_UISupportedInterfaceOrientations" = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				"SKIP_INSTALL" = "YES";
+				"ENABLE_PREVIEWS" = "YES";
+				"INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp" = "NO";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+			};
+			"name" = "Debug";
+		};
+		"B20000000000000000000003" = {
+			"path" = "AssistantConfiguration.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"A40000000000000000000001" = {
+			"isa" = "PBXGroup";
+			"sourceTree" = "<group>";
+			"children" = (
+				"A40000000000000000000002",
+				"B40000000000000000000001",
+				"B40000000000000000000002",
+				"B40000000000000000000003",
+				"CCF64DFFF40B4F7696F9F3A7",
+				"A40000000000000000000003",
+			);
+		};
+		"A20000000000000000000006" = {
+			"path" = "MiMascota.app";
+			"isa" = "PBXFileReference";
+			"includeInIndex" = "0";
+			"explicitFileType" = "wrapper.application";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		"A70000000000000000000001" = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+				"F60000000000000000000014",
+				"F60000000000000000000011",
+				"F30000000000000000000001",
+				"A10000000000000000000001",
+				"A10000000000000000000005",
+				"B10000000000000000000001",
+				"B10000000000000000000002",
+				"B10000000000000000000003",
+				"B10000000000000000000004",
+				"B10000000000000000000005",
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"B2000000000000000000000B" = {
+			"path" = "GrokiWatchApp.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"B20000000000000000000004" = {
+			"path" = "KeychainStore.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"A40000000000000000000002" = {
+			"path" = "MiMascota";
+			"isa" = "PBXGroup";
+			"children" = (
+				"F60000000000000000000002",
+				"F50000000000000000000001",
+				"A20000000000000000000001",
+				"A20000000000000000000002",
+				"A20000000000000000000003",
+				"A20000000000000000000004",
+				"A20000000000000000000005",
+			);
+			"sourceTree" = "<group>";
+		};
+		"B80000000000000000000003" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"MARKETING_VERSION" = "1.0";
+				"DEVELOPMENT_TEAM" = "7LGKCKMQCS";
+				"SUPPORTED_PLATFORMS" = "watchos watchsimulator";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.mimascota.watchkitapp";
+"INFOPLIST_KEY_NSMicrophoneUsageDescription" = "Groki graba tu voz solo cuando tocas su cara para enviar tu petición al asistente.";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
+				"SWIFT_DEFAULT_ACTOR_ISOLATION" = "nonisolated";
+				"CURRENT_PROJECT_VERSION" = "6";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Groki";
+				"INFOPLIST_KEY_WKCompanionAppBundleIdentifier" = "com.example.mimascota";
+				"TARGETED_DEVICE_FAMILY" = "4";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"WATCHOS_DEPLOYMENT_TARGET" = "10.0";
+				"SDKROOT" = "watchos";
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"SWIFT_VERSION" = "6.0";
+				"SWIFT_STRICT_CONCURRENCY" = "complete";
+				"PRODUCT_NAME" = "GrokiWatch";
+				"INFOPLIST_KEY_WKApplication" = "YES";
+				"INFOPLIST_KEY_UISupportedInterfaceOrientations" = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				"SKIP_INSTALL" = "YES";
+				"ENABLE_PREVIEWS" = "YES";
+				"INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp" = "NO";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+			};
+			"name" = "Release";
+		};
+		"B1000000000000000000003C" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B2000000000000000000001E";
+			"settings" = {
+				"ATTRIBUTES" = (
+					"RemoveHeadersOnCopy",
+				);
+			};
+		};
+		"A70000000000000000000002" = {
+			"isa" = "PBXResourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+				"F50000000000000000000003",
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"B2000000000000000000000C" = {
+			"path" = "GrokiWatchView.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"B20000000000000000000005" = {
+			"path" = "ConfigurationStore.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"A40000000000000000000003" = {
+			"isa" = "PBXGroup";
+			"name" = "Products";
+			"children" = (
+				"A20000000000000000000006",
+				"B2000000000000000000001E",
+				"B2000000000000000000001F",
+				"967F52291CD341E786A664BA",
+			);
+			"sourceTree" = "<group>";
+		};
+		"B80000000000000000000004" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				"BUNDLE_LOADER" = "";
+				"SWIFT_VERSION" = "6.0";
+				"MARKETING_VERSION" = "1.0";
+				"TARGETED_DEVICE_FAMILY" = "1";
+				"SKIP_INSTALL" = "YES";
+				"TEST_HOST" = "";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"SWIFT_DEFAULT_ACTOR_ISOLATION" = "nonisolated";
+				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"SDKROOT" = "iphoneos";
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"SWIFT_STRICT_CONCURRENCY" = "complete";
+				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.mimascota.tests";
+				"CURRENT_PROJECT_VERSION" = "6";
+			};
+			"name" = "Debug";
+		};
+		"B10000000000000000000001" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B20000000000000000000001";
+		};
+		"B2000000000000000000000D" = {
+			"path" = "GrokiCharacter.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"B40000000000000000000001" = {
+			"path" = "Shared";
+			"isa" = "PBXGroup";
+			"children" = (
+				"F60000000000000000000001",
+				"B20000000000000000000001",
+				"B20000000000000000000002",
+				"B20000000000000000000003",
+				"B20000000000000000000004",
+				"B20000000000000000000005",
+			);
+			"sourceTree" = "<group>";
+		};
+		"B80000000000000000000005" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				"BUNDLE_LOADER" = "";
+				"SWIFT_VERSION" = "6.0";
+				"MARKETING_VERSION" = "1.0";
+				"TARGETED_DEVICE_FAMILY" = "1";
+				"SKIP_INSTALL" = "YES";
+				"TEST_HOST" = "";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"SWIFT_DEFAULT_ACTOR_ISOLATION" = "nonisolated";
+				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"SDKROOT" = "iphoneos";
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"SWIFT_STRICT_CONCURRENCY" = "complete";
+				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.mimascota.tests";
+				"CURRENT_PROJECT_VERSION" = "6";
+			};
+			"name" = "Release";
+		};
+		"B70000000000000000000001" = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+				"F60000000000000000000015",
+				"F60000000000000000000012",
+				"B1000000000000000000000B",
+				"B1000000000000000000000C",
+				"B1000000000000000000000D",
+				"B1000000000000000000000E",
+				"B1000000000000000000000F",
+				"B10000000000000000000010",
+				"B10000000000000000000011",
+				"B10000000000000000000012",
+				"B10000000000000000000013",
+				"B10000000000000000000014",
+				"9A52AF282C2F47FAA1D90754",
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"B10000000000000000000002" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B20000000000000000000002";
+		};
+		"A10000000000000000000005" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "A20000000000000000000005";
+		};
+		"B2000000000000000000000E" = {
+			"path" = "WatchAssistant.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"B40000000000000000000002" = {
+			"path" = "GrokiWatch";
+			"isa" = "PBXGroup";
+			"children" = (
+				"F60000000000000000000003",
+				"F50000000000000000000002",
+				"B2000000000000000000000B",
+				"B2000000000000000000000C",
+				"B2000000000000000000000D",
+				"B2000000000000000000000E",
+				"B2000000000000000000000F",
+				"82103CFD1EDC4383AF297795",
+			);
+			"sourceTree" = "<group>";
+		};
+		"B70000000000000000000002" = {
+			"isa" = "PBXFrameworksBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"B10000000000000000000010" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B20000000000000000000001";
+		};
+		"A30000000000000000000001" = {
+			"isa" = "PBXFrameworksBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"B10000000000000000000003" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B20000000000000000000003";
+		};
+		"B2000000000000000000000F" = {
+			"path" = "SpeechController.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"B20000000000000000000015" = {
+			"path" = "AssistantProtocolTests.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"B40000000000000000000003" = {
+			"path" = "Tests";
+			"isa" = "PBXGroup";
+			"children" = (
+				"B20000000000000000000015",
+				"B20000000000000000000016",
+			);
+			"sourceTree" = "<group>";
+		};
+		"A60000000000000000000001" = {
+			"buildConfigurationList" = "A90000000000000000000001";
+			"targets" = (
+				"A50000000000000000000001",
+				"B50000000000000000000001",
+				"B50000000000000000000002",
+				"AD8415E9F39C44B5AD94C0B0",
+			);
+			"developmentRegion" = "es";
+			"knownRegions" = (
+				"es",
+				"en",
+				"Base",
+			);
+			"isa" = "PBXProject";
+			"compatibilityVersion" = "Xcode 14.0";
+			"productRefGroup" = "A40000000000000000000003";
+			"projectDirPath" = "";
+			"attributes" = {
+				"LastUpgradeCheck" = "2700";
+				"BuildIndependentTargetsInParallel" = "YES";
+				"TargetAttributes" = {
+					"A50000000000000000000001" = {
+						"ProvisioningStyle" = "Automatic";
+						"CreatedOnToolsVersion" = "16.0";
+					};
+					"B50000000000000000000001" = {
+						"ProvisioningStyle" = "Automatic";
+						"CreatedOnToolsVersion" = "16.0";
+					};
+					"B50000000000000000000002" = {
+						"ProvisioningStyle" = "Automatic";
+						"CreatedOnToolsVersion" = "16.0";
+					};
+					"AD8415E9F39C44B5AD94C0B0" = {
+						"CreatedOnToolsVersion" = "27.0";
+						"ProvisioningStyle" = "Automatic";
+					};
+				};
+			};
+			"hasScannedForEncodings" = "0";
+			"projectRoot" = "";
+			"mainGroup" = "A40000000000000000000001";
+		};
+		"B1000000000000000000000B" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B2000000000000000000000B";
+		};
+		"B10000000000000000000004" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B20000000000000000000004";
+		};
+		"B10000000000000000000011" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B20000000000000000000002";
+		};
+		"B70000000000000000000003" = {
+			"isa" = "PBXResourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+				"F50000000000000000000004",
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"A90000000000000000000001" = {
+			"isa" = "XCConfigurationList";
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+			"buildConfigurations" = (
+				"A80000000000000000000001",
+				"A80000000000000000000002",
+			);
+		};
+		"B20000000000000000000016" = {
+			"path" = "AssistantClientTests.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"B1000000000000000000000C" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B2000000000000000000000C";
+		};
+		"B10000000000000000000005" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B20000000000000000000005";
+		};
+		"B10000000000000000000012" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B20000000000000000000003";
+		};
+		"B70000000000000000000004" = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+				"F60000000000000000000013",
+				"B10000000000000000000024",
+				"B1000000000000000000001F",
+				"B10000000000000000000020",
+				"B10000000000000000000021",
+				"B10000000000000000000022",
+				"B10000000000000000000023",
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"B2000000000000000000001E" = {
+			"path" = "GrokiWatch.app";
+			"isa" = "PBXFileReference";
+			"includeInIndex" = "0";
+			"explicitFileType" = "wrapper.application";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		"A90000000000000000000002" = {
+			"isa" = "XCConfigurationList";
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+			"buildConfigurations" = (
+				"A80000000000000000000003",
+				"A80000000000000000000004",
+			);
+		};
+		"B1000000000000000000000D" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B2000000000000000000000D";
+		};
+		"B10000000000000000000013" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B20000000000000000000004";
+		};
+		"B10000000000000000000020" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B20000000000000000000016";
+		};
+		"B70000000000000000000005" = {
+			"isa" = "PBXFrameworksBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"B2000000000000000000001F" = {
+			"path" = "GrokiTests.xctest";
+			"isa" = "PBXFileReference";
+			"includeInIndex" = "0";
+			"explicitFileType" = "wrapper.cfbundle";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		"B60000000000000000000001" = {
+			"isa" = "PBXContainerItemProxy";
+			"containerPortal" = "A60000000000000000000001";
+			"remoteGlobalIDString" = "B50000000000000000000001";
+			"remoteInfo" = "Watch App";
+			"proxyType" = "1";
+		};
+		"B1000000000000000000000E" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B2000000000000000000000E";
+		};
+		"B10000000000000000000014" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B20000000000000000000005";
+		};
+		"B10000000000000000000021" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B20000000000000000000001";
+		};
+		"B70000000000000000000006" = {
+			"isa" = "PBXResourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"B90000000000000000000001" = {
+			"isa" = "XCConfigurationList";
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+			"buildConfigurations" = (
+				"B80000000000000000000002",
+				"B80000000000000000000003",
+			);
+		};
+		"B60000000000000000000002" = {
+			"isa" = "PBXTargetDependency";
+			"target" = "B50000000000000000000001";
+			"targetProxy" = "B60000000000000000000001";
+		};
+		"A20000000000000000000001" = {
+			"path" = "MiMascotaApp.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"B70000000000000000000007" = {
+			"buildActionMask" = "2147483647";
+			"dstSubfolderSpec" = "16";
+			"isa" = "PBXCopyFilesBuildPhase";
+			"runOnlyForDeploymentPostprocessing" = "0";
+			"dstPath" = "$(CONTENTS_FOLDER_PATH)/Watch";
+			"files" = (
+				"B1000000000000000000003C",
+			);
+			"name" = "Embed Watch Content";
+		};
+		"B10000000000000000000022" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B20000000000000000000002";
+		};
+		"B1000000000000000000000F" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B2000000000000000000000F";
+		};
+		"A50000000000000000000001" = {
+			"buildConfigurationList" = "A90000000000000000000002";
+			"productReference" = "A20000000000000000000006";
+			"productType" = "com.apple.product-type.application";
+			"productName" = "MiMascota";
+			"isa" = "PBXNativeTarget";
+			"buildPhases" = (
+				"A70000000000000000000001",
+				"A30000000000000000000001",
+				"A70000000000000000000002",
+				"B70000000000000000000007",
+			);
+			"dependencies" = (
+				"B60000000000000000000002",
+			);
+			"name" = "MiMascota";
+			"buildRules" = (
+			);
+		};
+		"B90000000000000000000002" = {
+			"isa" = "XCConfigurationList";
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+			"buildConfigurations" = (
+				"B80000000000000000000004",
+				"B80000000000000000000005",
+			);
+		};
+		"A80000000000000000000001" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+				"CLANG_WARN_SUSPICIOUS_MOVE" = "YES";
+				"CLANG_ENABLE_OBJC_ARC" = "YES";
+				"GCC_WARN_UNDECLARED_SELECTOR" = "YES";
+				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
+				"CLANG_WARN__DUPLICATE_METHOD_MATCH" = "YES";
+				"CLANG_WARN_INFINITE_RECURSION" = "YES";
+				"SDKROOT" = "iphoneos";
+				"ENABLE_TESTABILITY" = "YES";
+				"CLANG_WARN_BOOL_CONVERSION" = "YES";
+				"CLANG_WARN_UNREACHABLE_CODE" = "YES";
+				"ENABLE_STRICT_OBJC_MSGSEND" = "YES";
+				"CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING" = "YES";
+				"GCC_PREPROCESSOR_DEFINITIONS" = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				"CLANG_WARN_ENUM_CONVERSION" = "YES";
+				"CLANG_WARN_STRICT_PROTOTYPES" = "YES";
+				"GCC_WARN_64_TO_32_BIT_CONVERSION" = "YES";
+				"CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER" = "YES";
+				"STRING_CATALOG_GENERATE_SYMBOLS" = "YES";
+				"CLANG_WARN_EMPTY_BODY" = "YES";
+				"GCC_WARN_UNINITIALIZED_AUTOS" = "YES";
+				"GCC_WARN_ABOUT_RETURN_TYPE" = "YES";
+				"CLANG_WARN_COMMA" = "YES";
+				"GCC_C_LANGUAGE_STANDARD" = "gnu17";
+				"GCC_WARN_UNUSED_VARIABLE" = "YES";
+				"CLANG_WARN_RANGE_LOOP_ANALYSIS" = "YES";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"GCC_NO_COMMON_BLOCKS" = "YES";
+				"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
+				"CLANG_WARN_INT_CONVERSION" = "YES";
+				"ALWAYS_SEARCH_USER_PATHS" = "NO";
+				"GCC_OPTIMIZATION_LEVEL" = "0";
+				"CLANG_WARN_CONSTANT_CONVERSION" = "YES";
+				"COPY_PHASE_STRIP" = "NO";
+				"CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"ONLY_ACTIVE_ARCH" = "YES";
+				"CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED" = "YES";
+				"CLANG_WARN_NON_LITERAL_NULL_CONVERSION" = "YES";
+				"GCC_WARN_UNUSED_FUNCTION" = "YES";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "DEBUG $(inherited)";
+				"CLANG_WARN_OBJC_LITERAL_CONVERSION" = "YES";
+				"DEVELOPMENT_TEAM" = "7LGKCKMQCS";
+				"CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF" = "YES";
+			};
+			"name" = "Debug";
+		};
+		"A20000000000000000000002" = {
+			"path" = "PetModel.swift";
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"B10000000000000000000023" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B20000000000000000000003";
+		};
+		"82103CFD1EDC4383AF297795" = {
+			"isa" = "PBXFileReference";
+			"path" = "ReplyNotifications.swift";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"9A52AF282C2F47FAA1D90754" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "82103CFD1EDC4383AF297795";
+		};
+		"9DA8D91E3A2748558289E388" = {
+			"isa" = "PBXFileReference";
+			"path" = "GrokiWidget.swift";
+			"lastKnownFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		"CDB722939355439A97144587" = {
+			"isa" = "PBXFileReference";
+			"path" = "Info.plist";
+			"lastKnownFileType" = "text.plist.xml";
+			"sourceTree" = "<group>";
+		};
+		"CCF64DFFF40B4F7696F9F3A7" = {
+			"isa" = "PBXGroup";
+			"path" = "GrokiWidget";
+			"sourceTree" = "<group>";
+			"children" = (
+				"9DA8D91E3A2748558289E388",
+				"CDB722939355439A97144587",
+			);
+		};
+		"967F52291CD341E786A664BA" = {
+			"isa" = "PBXFileReference";
+			"explicitFileType" = "wrapper.app-extension";
+			"includeInIndex" = "0";
+			"path" = "GrokiWidget.appex";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		"9348D84D98B94D04BD6053B5" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Debug";
+			"buildSettings" = {
+				"APPLICATION_EXTENSION_API_ONLY" = "YES";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"CURRENT_PROJECT_VERSION" = "6";
+				"DEVELOPMENT_TEAM" = "7LGKCKMQCS";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"INFOPLIST_FILE" = "GrokiWidget/Info.plist";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Groki";
+				"MARKETING_VERSION" = "1.0";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.mimascota.watchkitapp.GrokiWidget";
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"SDKROOT" = "watchos";
+				"SKIP_INSTALL" = "YES";
+				"SUPPORTED_PLATFORMS" = "watchos watchsimulator";
+				"SWIFT_DEFAULT_ACTOR_ISOLATION" = "nonisolated";
+				"SWIFT_STRICT_CONCURRENCY" = "complete";
+				"SWIFT_VERSION" = "6.0";
+				"TARGETED_DEVICE_FAMILY" = "4";
+				"WATCHOS_DEPLOYMENT_TARGET" = "10.0";
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+			};
+		};
+		"146A83DEA5164DA2837E82F6" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Release";
+			"buildSettings" = {
+				"APPLICATION_EXTENSION_API_ONLY" = "YES";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"CURRENT_PROJECT_VERSION" = "6";
+				"DEVELOPMENT_TEAM" = "7LGKCKMQCS";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"INFOPLIST_FILE" = "GrokiWidget/Info.plist";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Groki";
+				"MARKETING_VERSION" = "1.0";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.mimascota.watchkitapp.GrokiWidget";
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"SDKROOT" = "watchos";
+				"SKIP_INSTALL" = "YES";
+				"SUPPORTED_PLATFORMS" = "watchos watchsimulator";
+				"SWIFT_DEFAULT_ACTOR_ISOLATION" = "nonisolated";
+				"SWIFT_STRICT_CONCURRENCY" = "complete";
+				"SWIFT_VERSION" = "6.0";
+				"TARGETED_DEVICE_FAMILY" = "4";
+				"WATCHOS_DEPLOYMENT_TARGET" = "10.0";
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+			};
+		};
+		"F69BF9F42AC54A0AB00E2D41" = {
+			"isa" = "XCConfigurationList";
+			"buildConfigurations" = (
+				"9348D84D98B94D04BD6053B5",
+				"146A83DEA5164DA2837E82F6",
+			);
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+		};
+		"0FA097622BD6435AB408FB6D" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "9DA8D91E3A2748558289E388";
+		};
+		"3C4A3A642E1A4D359227D68C" = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+				"0FA097622BD6435AB408FB6D",
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"F719E19427EB4300B2B5DDAB" = {
+			"isa" = "PBXFrameworksBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"921B574437EF4135A7C68136" = {
+			"isa" = "PBXResourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"AD8415E9F39C44B5AD94C0B0" = {
+			"isa" = "PBXNativeTarget";
+			"name" = "GrokiWidget";
+			"productName" = "GrokiWidget";
+			"productReference" = "967F52291CD341E786A664BA";
+			"productType" = "com.apple.product-type.app-extension";
+			"buildConfigurationList" = "F69BF9F42AC54A0AB00E2D41";
+			"buildPhases" = (
+				"3C4A3A642E1A4D359227D68C",
+				"F719E19427EB4300B2B5DDAB",
+				"921B574437EF4135A7C68136",
+			);
+			"buildRules" = (
+			);
+			"dependencies" = (
+			);
+		};
+		"E968F24B242E46D19CEBEB70" = {
+			"isa" = "PBXContainerItemProxy";
+			"containerPortal" = "A60000000000000000000001";
+			"proxyType" = "1";
+			"remoteGlobalIDString" = "AD8415E9F39C44B5AD94C0B0";
+			"remoteInfo" = "GrokiWidget";
+		};
+		"042D353F4AB841B2842AA5FB" = {
+			"isa" = "PBXTargetDependency";
+			"target" = "AD8415E9F39C44B5AD94C0B0";
+			"targetProxy" = "E968F24B242E46D19CEBEB70";
+		};
+		"FD4FD6EFD42E4460BCB9FF4B" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "967F52291CD341E786A664BA";
+			"settings" = {
+				"ATTRIBUTES" = (
+					"RemoveHeadersOnCopy",
+				);
+			};
+		};
+		"7C08A09A2C9E4E3E85EDDFAA" = {
+			"isa" = "PBXCopyFilesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"dstPath" = "";
+			"dstSubfolderSpec" = "13";
+			"files" = (
+				"FD4FD6EFD42E4460BCB9FF4B",
+			);
+			"name" = "Embed App Extensions";
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+	};
+	"rootObject" = "A60000000000000000000001";
+}
