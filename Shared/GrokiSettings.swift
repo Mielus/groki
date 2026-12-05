@@ -134,6 +134,13 @@ struct GrokiSettings: Codable, Sendable, Equatable {
         return copy
     }
 
+    /// Equal apart from `updatedAt`.
+    func hasSameContent(as other: GrokiSettings) -> Bool {
+        var mine = self
+        mine.updatedAt = other.updatedAt
+        return mine == other
+    }
+
     static func load(from data: Data?) -> GrokiSettings {
         guard let data, let saved = try? JSONDecoder().decode(GrokiSettings.self, from: data) else { return .default }
         return saved

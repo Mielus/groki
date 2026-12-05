@@ -340,6 +340,8 @@ private final class ConnectionTestModel: ObservableObject {
                 switch error {
                 case AssistantError.replyTimedOut:
                     message = "Me está costando… te lo dejo en el chat"
+                case AssistantError.offline:
+                    message = "No llego al webhook. Comprueba Internet y vuelve a probar."
                 case AssistantError.pollingFailed:
                     message = "No he podido leer la respuesta. Comprueba la conexión y vuelve a probar."
                 default:

@@ -204,7 +204,7 @@ struct ShortcutsPanel: View {
                             Label(prompt.text, systemImage: prompt.expectsMore ? "mic.fill" : "bolt.fill")
                                 .font(.system(size: 14, weight: .medium))
                         }
-                        .disabled(assistant.isBusy || configuration.configuration == nil)
+                        .disabled((assistant.isBusy && !assistant.isRetryingQueue) || configuration.configuration == nil)
                     }
                     if configuration.settings.shortcuts.isEmpty {
                         Text("Añade atajos desde la app Groki del iPhone.")
@@ -235,17 +235,7 @@ struct SettingsPanel: View {
     let close: () -> Void
     let openHistory: () -> Void
     let openSystemDictation: () -> Void
-
-    private func binding<Value>(_ keyPath: WritableKeyPath<GrokiSettings, Value>) -> Binding<Value> {
-        Binding(
-            get: { configuration.settings[keyPath: keyPath] },
-            set: { value in
-                var updated = configuration.settings
-                updated[keyPath: keyPath] = value
-                configuration.updateSettings(updated)
-            }
-        )
-    }
+    @State private var draft = GrokiSettings.default
 
     var body: some View {
         NavigationStack {
@@ -260,10 +250,10 @@ struct SettingsPanel: View {
                 }
 
                 Section {
-                    Toggle("Leer respuestas en voz alta", isOn: binding(\.voiceEnabled))
+                    Toggle("Leer respuestas en voz alta", isOn: $draft.voiceEnabled)
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Velocidad de la voz").font(.footnote)
-                        Slider(value: binding(\.speechRate), in: GrokiSettings.speechRateRange, step: 0.1) {
+                        Slider(value: $draft.speechRate, in: GrokiSettings.speechRateRange, step: 0.1) {
                             Text("Velocidad de la voz")
                         } minimumValueLabel: {
                             Image(systemName: "tortoise.fill")
@@ -280,18 +270,18 @@ struct SettingsPanel: View {
                 }
 
                 Section {
-                    Toggle("Walkie-talkie", isOn: binding(\.walkieTalkie))
+                    Toggle("Walkie-talkie", isOn: $draft.walkieTalkie)
                     Button(action: openSystemDictation) { Label("Dictado de Apple", systemImage: "mic.badge.plus") }
                 } header: {
                     Text("Hablar")
                 } footer: {
-                    Text(configuration.settings.walkieTalkie
+                    Text(draft.walkieTalkie
                          ? "Al soltar se envía al momento. Mantén pulsado, habla y suelta; o toca, habla y toca para terminar."
                          : "Al soltar verás el texto y decidirás si se envía.")
                 }
 
                 Section("Apariencia") {
-                    Picker("Color de Groki", selection: binding(\.theme)) {
+                    Picker("Color de Groki", selection: $draft.theme) {
                         ForEach(GrokiTheme.allCases) { theme in
                             HStack {
                                 Circle().fill(GrokiPalette(theme).main).frame(width: 14, height: 14)
@@ -300,11 +290,11 @@ struct SettingsPanel: View {
                             .tag(theme)
                         }
                     }
-                    Toggle("Respuesta en la esfera", isOn: binding(\.showReplyOnWatchFace))
+                    Toggle("Respuesta en la esfera", isOn: $draft.showReplyOnWatchFace)
                 }
 
                 Section("Vibración") {
-                    Toggle("Vibrar al responder", isOn: binding(\.hapticsEnabled))
+                    Toggle("Vibrar al responder", isOn: $draft.hapticsEnabled)
                 }
 
                 Section {
@@ -339,6 +329,13 @@ struct SettingsPanel: View {
                 if let notice = assistant.historyNotice { Text(notice).font(.footnote) }
             }
             .task { await assistant.refreshNotificationStatus() }
+            .onAppear { draft = configuration.settings }
+            .onChange(of: draft) { _, edited in
+                if !edited.hasSameContent(as: configuration.settings) { configuration.updateSettings(edited) }
+            }
+            .onChange(of: configuration.settings) { _, incoming in
+                if !incoming.hasSameContent(as: draft) { draft = incoming }
+            }
             .navigationTitle("Ajustes")
             .navigationBarTitleDisplayMode(.inline)
         }
@@ -375,7 +372,7 @@ struct ComposerPanel: View {
                         Label("Enviar", systemImage: "arrow.up").frame(maxWidth: .infinity)
                     }
                     .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                              || assistant.isBusy || configuration.configuration == nil)
+                              || (assistant.isBusy && !assistant.isRetryingQueue) || configuration.configuration == nil)
                     if assistant.isBusy {
                         Text("Puedes preparar el mensaje mientras esperas la respuesta anterior.").font(.footnote)
                     } else if configuration.configuration == nil {

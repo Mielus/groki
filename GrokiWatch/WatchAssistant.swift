@@ -21,6 +21,9 @@ final class WatchAssistant: ObservableObject {
     @Published private(set) var queue = OfflineQueue()
     /// Transcribed text waiting for "Enviar" when walkie-talkie mode is off.
     @Published private(set) var pendingConfirmation: String?
+    /// A queued message is being resent and the webhook has not accepted it yet.
+    /// New input may interrupt it: the message simply stays in the queue.
+    @Published private(set) var isRetryingQueue = false
 
     enum VoicePhase { case idle, permission, recording, transcribing }
     @Published private(set) var voicePhase: VoicePhase = .idle
@@ -37,6 +40,7 @@ final class WatchAssistant: ObservableObject {
     private weak var store: ConfigurationStore?
     private var requestTask: Task<Void, Never>?
     private var requestID: UUID?
+    private var inFlight: PendingRequest?
     private var stateBeforeInput: GrokiCharacterState?
     @Published private var dictationSession = DictationSession()
     var isDictating: Bool { dictationSession.isActive }
@@ -44,6 +48,8 @@ final class WatchAssistant: ObservableObject {
     private var replyDeadline: Date?
     private var lastFailed: (text: String, conversationID: UUID)?
     private var isActive = true
+    /// Visible on the wrist, even if dimmed (`.inactive`): replies are spoken and felt.
+    private var isForeground = true
     private var retryLoop: Task<Void, Never>?
     private var historyURL: URL?
     private var queueURL: URL?
@@ -72,6 +78,7 @@ final class WatchAssistant: ObservableObject {
     /// Hands-free (tap, Action button, Siri): a two-second pause ends the phrase.
     /// Press-and-hold: recording lasts until `finishVoice()` is called on release.
     func startVoice(holdToTalk: Bool = false, prompt: QuickPrompt? = nil) {
+        yieldQueuedRetry()
         guard !isBusy, !isVoiceActive, let store else { return }
         guard configuration != nil else {
             notConnected()
@@ -174,6 +181,7 @@ final class WatchAssistant: ObservableObject {
     /// Typed, dictated, spoken and shortcut messages all use this single send path.
     func submit(_ text: String) {
         let clean = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(500))
+        yieldQueuedRetry()
         guard !clean.isEmpty, !isBusy else { return }
         guard let configuration else {
             notConnected()
@@ -213,6 +221,8 @@ final class WatchAssistant: ObservableObject {
         waitingSince = .now
         let id = pending.replyID
         requestID = id
+        inFlight = pending
+        isRetryingQueue = queue.items.contains { $0.replyID == id }
         history.updateMessage(pending.messageID, in: pending.conversationID) {
             $0.delivery = .sending
             $0.replyId = id.uuidString
@@ -242,7 +252,7 @@ final class WatchAssistant: ObservableObject {
                                to: pending.conversationID)
                 saveHistory()
                 publishSnapshot()
-                if isActive {
+                if isForeground {
                     haptic(.notification)
                     if settings.voiceEnabled { speak(reply.text) }
                 } else {
@@ -281,6 +291,7 @@ final class WatchAssistant: ObservableObject {
 
     private func accepted(_ pending: PendingRequest) {
         guard requestID == pending.replyID else { return }
+        isRetryingQueue = false
         replyDeadline = Date().addingTimeInterval(180)
         if queue.items.contains(where: { $0.replyID == pending.replyID }) {
             queue.remove(pending.replyID)
@@ -382,7 +393,23 @@ final class WatchAssistant: ObservableObject {
         publishSnapshot()
     }
 
+    /// Stops an unconfirmed resend so the user can talk now; it is retried later.
+    func yieldQueuedRetry() {
+        guard isBusy, isRetryingQueue else { return }
+        if let inFlight {
+            history.updateMessage(inFlight.messageID, in: inFlight.conversationID) { $0.delivery = .queued }
+            saveHistory()
+        }
+        requestTask?.cancel()
+        completeRequest()
+        hasReply = false
+        characterState = .idle
+        phrase = "Mantén pulsado para hablar."
+    }
+
     private func completeRequest() {
+        inFlight = nil
+        isRetryingQueue = false
         waitingSince = nil
         isBusy = false
         requestID = nil
@@ -554,12 +581,11 @@ final class WatchAssistant: ObservableObject {
         if isConfigured { flushQueueSoon() }
     }
 
-    func sceneChanged(isActive: Bool) {
+    func sceneChanged(isActive: Bool, isBackground: Bool) {
         self.isActive = isActive
-        if !isActive {
-            speech.stop()
-            return
-        }
+        isForeground = !isBackground
+        if isBackground { speech.stop() }
+        guard isActive else { return }
         // watchOS can suspend the process. Keep the original wall-clock limit;
         // reopening the app must never restart the webhook automatically.
         if isBusy, let replyDeadline, Date() >= replyDeadline {

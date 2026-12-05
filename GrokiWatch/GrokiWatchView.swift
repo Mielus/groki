@@ -37,7 +37,7 @@ struct GrokiWatchView: View {
         }
         .ignoresSafeArea(.container)
         .toolbar(.hidden)
-        .background { background }
+        .background { backdrop }
         .fontDesign(.rounded)
         .tint(palette.accent)
         .sheet(item: $panel, onDismiss: panelDismissed) { item in
@@ -47,7 +47,7 @@ struct GrokiWatchView: View {
                 .tint(palette.accent)
         }
         .onChange(of: scenePhase) { _, phase in
-            assistant.sceneChanged(isActive: phase == .active)
+            assistant.sceneChanged(isActive: phase == .active, isBackground: phase == .background)
             if phase == .background { assistant.cancelVoice(silently: true) }
             if phase == .active { processLaunchRequest() }
         }
@@ -65,13 +65,13 @@ struct GrokiWatchView: View {
         .onChange(of: router.pending, initial: true) { _, _ in processLaunchRequest() }
         .onAppear {
             assistant.attach(configuration)
-            assistant.sceneChanged(isActive: scenePhase == .active)
+            assistant.sceneChanged(isActive: scenePhase == .active, isBackground: scenePhase == .background)
         }
     }
 
     // MARK: - Pieces
 
-    private var background: some View {
+    private var backdrop: some View {
         ZStack {
             Color(red: 0.015, green: 0.035, blue: 0.06)
             RadialGradient(colors: [palette.main.opacity(isRecording ? 0.34 : 0.22), .clear],
@@ -300,14 +300,15 @@ struct GrokiWatchView: View {
             open(.settings)
             return
         }
-        guard !assistant.isBusy, !assistant.isVoiceActive, !assistant.isDictating else { return }
+        guard !assistant.isBusy || assistant.isRetryingQueue,
+              !assistant.isVoiceActive, !assistant.isDictating else { return }
         isHolding = true
         assistant.startVoice(holdToTalk: true)
     }
 
     /// Quick press: start hands-free listening, or end whatever is in progress.
     private func quickPress() {
-        if assistant.isBusy { open(.waiting) }
+        if assistant.isBusy && !assistant.isRetryingQueue { open(.waiting) }
         else if isRecording { assistant.finishVoice() }
         else if assistant.isVoiceActive { assistant.cancelVoice() }
         else if assistant.isDictating { assistant.cancelDictation() }
@@ -336,10 +337,12 @@ struct GrokiWatchView: View {
     private func processLaunchRequest() {
         guard scenePhase == .active, let request = router.pending else { return }
         router.pending = nil
+        // `onChange(initial:)` can run before `onAppear`.
+        assistant.attach(configuration)
         switch request {
         case .talk:
             panel = nil
-            if !assistant.isVoiceActive, !assistant.isBusy { assistant.startVoice() }
+            assistant.startVoice()
         case .send(let text):
             panel = nil
             assistant.submit(text)
