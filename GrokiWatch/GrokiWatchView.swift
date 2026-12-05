@@ -1,398 +1,395 @@
 import SwiftUI
 
+enum WatchPanel: String, Identifiable {
+    case history, shortcuts, settings, composer, reply, waiting, confirm
+    var id: String { rawValue }
+}
+
 struct GrokiWatchView: View {
     @EnvironmentObject private var configuration: ConfigurationStore
     @EnvironmentObject private var assistant: WatchAssistant
+    @EnvironmentObject private var router: LaunchRouter
     @Environment(\.scenePhase) private var scenePhase
-    @State private var panel: Panel?
-    @State private var draft = ""
+    @State private var panel: WatchPanel?
     @State private var useSystemDictationAfterDismiss = false
-    private enum Panel: String, Identifiable {
-        case history, settings, composer, reply, waiting
-        var id: String { rawValue }
-    }
-    private let sky = Color(red: 0.38, green: 0.78, blue: 1)
+    @State private var pressBegan = false
+    @State private var isHolding = false
+    @State private var holdTimer: Task<Void, Never>?
+
+    private var palette: GrokiPalette { GrokiPalette(configuration.settings.theme) }
     private let ink = Color(red: 0.015, green: 0.07, blue: 0.14)
 
     var body: some View {
         GeometryReader { geometry in
-            VStack(spacing: 5) {
+            VStack(spacing: 4) {
                 header
-                Button(action: primaryAction) {
-                    GrokiCharacter(state: assistant.characterState, isSpeaking: assistant.isSpeaking)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .accessibilityLabel(assistant.isBusy ? "Groki está trabajando. Ver estado" : "Tocar a Groki para hablar")
-                .accessibilityHint("Graba tu voz desde Groki. Si ya está grabando, termina la frase")
-                .simultaneousGesture(
-                    DragGesture(minimumDistance: 40).onEnded { gesture in
-                        if gesture.translation.height < -50,
-                           abs(gesture.translation.height) > abs(gesture.translation.width) {
-                            open(.history)
-                        }
-                    }
-                )
-
-                responsePreview
-                HStack(spacing: 8) {
-                    Button(action: primaryAction) {
-                        HStack(spacing: 7) {
-                            Image(systemName: primaryIcon)
-                                .font(.system(size: 16, weight: .semibold))
-                            Text(primaryTitle)
-                                .font(.system(size: 14, weight: .bold, design: .rounded))
-                                .lineLimit(1).minimumScaleFactor(0.8)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .foregroundStyle(ink)
-                        .background(LinearGradient(colors: [Color(red: 0.65, green: 0.89, blue: 1), sky],
-                                                   startPoint: .topLeading, endPoint: .bottomTrailing), in: Capsule())
-                        .overlay(Capsule().strokeBorder(.white.opacity(0.35), lineWidth: 1))
-                        .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    Button { open(.composer) } label: {
-                        Image(systemName: "keyboard")
-                            .font(.system(size: 17, weight: .medium))
-                            .foregroundStyle(sky)
-                            .frame(width: 44, height: 44)
-                            .background(.white.opacity(0.08), in: Circle())
-                            .overlay(Circle().strokeBorder(sky.opacity(0.18), lineWidth: 1))
-                            .contentShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Escribir un mensaje")
-                }
+                avatar
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                ticker
+                bottomBar
             }
-            .padding(.horizontal, 13)
+            .padding(.horizontal, 12)
             .padding(.top, 20)
-            .padding(.bottom, geometry.size.height < 220 ? 8 : 13)
+            .padding(.bottom, geometry.size.height < 220 ? 6 : 11)
+            .contentShape(Rectangle())
+            // Buttons keep priority; anywhere else, press-and-hold talks and swipes navigate.
+            .gesture(pressGesture)
         }
         .ignoresSafeArea(.container)
         .toolbar(.hidden)
-        .background {
-            ZStack {
-                Color(red: 0.015, green: 0.035, blue: 0.06)
-                RadialGradient(colors: [Color(red: 0.025, green: 0.14, blue: 0.26), .clear],
-                               center: .init(x: 0.45, y: 0.43), startRadius: 2, endRadius: 155)
-                LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .center, endPoint: .bottom)
-            }.ignoresSafeArea()
-        }
+        .background { background }
         .fontDesign(.rounded)
-        .sheet(item: $panel, onDismiss: {
-            assistant.endInput()
-            if useSystemDictationAfterDismiss {
-                useSystemDictationAfterDismiss = false
-                assistant.startDictation(configuration: configuration.configuration)
-            }
-        }) { item in
-            switch item {
-            case .history: history
-            case .settings: settings
-            case .composer: composer
-            case .reply: reply
-            case .waiting: waiting
-            }
+        .tint(palette.accent)
+        .sheet(item: $panel, onDismiss: panelDismissed) { item in
+            panelView(item)
+                .environmentObject(configuration)
+                .environmentObject(assistant)
+                .tint(palette.accent)
         }
         .onChange(of: scenePhase) { _, phase in
             assistant.sceneChanged(isActive: phase == .active)
-            if phase == .background { assistant.cancelVoice() }
+            if phase == .background { assistant.cancelVoice(silently: true) }
+            if phase == .active { processLaunchRequest() }
         }
         .onChange(of: configuration.configuration) { _, updated in
             panel = nil
             assistant.configurationChanged(isConfigured: updated != nil)
         }
+        .onChange(of: configuration.settings) { _, _ in assistant.settingsChanged() }
         .onChange(of: assistant.isBusy) { _, busy in
             if !busy && panel == .waiting { panel = .reply }
         }
-        .onAppear { assistant.sceneChanged(isActive: scenePhase == .active) }
+        .onChange(of: assistant.pendingConfirmation) { _, text in
+            if text != nil { panel = .confirm }
+        }
+        .onChange(of: router.pending, initial: true) { _, _ in processLaunchRequest() }
+        .onAppear {
+            assistant.attach(configuration)
+            assistant.sceneChanged(isActive: scenePhase == .active)
+        }
     }
 
+    // MARK: - Pieces
+
+    private var background: some View {
+        ZStack {
+            Color(red: 0.015, green: 0.035, blue: 0.06)
+            RadialGradient(colors: [palette.main.opacity(isRecording ? 0.34 : 0.22), .clear],
+                           center: .init(x: 0.5, y: 0.42), startRadius: 2, endRadius: 155)
+            LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .center, endPoint: .bottom)
+        }
+        .ignoresSafeArea()
+        .animation(.easeInOut(duration: 0.3), value: isRecording)
+    }
+
+    private var isRecording: Bool { assistant.voicePhase == .recording }
+
     private var header: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
+        TimelineView(.periodic(from: .now, by: 60)) { context in
             HStack(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 0) {
                     // watchOS already keeps the live time in the upper-right.
                     Text("GROKI")
                         .font(.system(size: 10, weight: .heavy, design: .rounded))
                         .tracking(2.4)
-                        .foregroundStyle(sky)
+                        .foregroundStyle(palette.accent)
                         .padding(.bottom, 3)
                     Text(context.date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
                         .textCase(.uppercase)
                         .font(.system(size: 10, weight: .semibold, design: .rounded))
-                        .foregroundStyle(sky.opacity(0.85))
+                        .foregroundStyle(palette.accent.opacity(0.85))
                 }
                 Spacer(minLength: 0)
+                if !assistant.queue.isEmpty {
+                    Label("\(assistant.queue.count)", systemImage: "icloud.slash")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.orange)
+                        .offset(y: 12)
+                        .accessibilityLabel("\(assistant.queue.count) mensajes en cola")
+                }
                 Button { open(.settings) } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(sky)
-                        .frame(width: 36, height: 32)
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(palette.accent)
+                        .frame(width: 34, height: 30)
                         .background(.white.opacity(0.07), in: Capsule())
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Opciones de Groki e historial")
+                .accessibilityLabel("Ajustes")
                 .offset(y: 12)
             }
             .padding(.horizontal, 3)
         }
     }
 
-    private var responsePreview: some View {
+    private var avatar: some View {
+        ZStack {
+            if isRecording {
+                Circle()
+                    .strokeBorder(Color.red.opacity(0.75), lineWidth: 3)
+                    .padding(2)
+                    .transition(.opacity.combined(with: .scale(scale: 0.92)))
+            }
+            GrokiCharacter(state: assistant.characterState, isSpeaking: assistant.isSpeaking,
+                           theme: configuration.settings.theme)
+                .scaleEffect(isHolding ? 1.04 : 1)
+        }
+        .animation(.spring(duration: 0.25), value: isHolding)
+        .animation(.easeInOut(duration: 0.2), value: isRecording)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Groki. \(assistant.characterState.label)")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Mantén pulsado para hablar y suelta para enviar. Toca para hablar sin mantener.")
+        .accessibilityAction { quickPress() }
+        .accessibilityAction(named: "Historial") { open(.history) }
+        .accessibilityAction(named: "Atajos") { open(.shortcuts) }
+    }
+
+    private var tickerText: String {
+        if configuration.configuration == nil { return "Conecta desde tu iPhone" }
+        if isRecording { return isHolding || assistant.isHoldToTalk ? "Te escucho… suelta para enviar" : "Te escucho… toca para terminar" }
+        if assistant.voicePhase == .permission { return "Preparando el micrófono…" }
+        if assistant.isDictating { return "Te escucho…" }
+        if assistant.isBusy || assistant.hasReply { return assistant.phrase }
+        return "Mantén pulsado para hablar"
+    }
+
+    private var ticker: some View {
         Button {
             if assistant.isVoiceActive { assistant.cancelVoice() }
             else if configuration.configuration == nil { open(.settings) }
             else { open(assistant.isBusy ? .waiting : .reply) }
         } label: {
             HStack(spacing: 5) {
-                if assistant.voicePhase == .recording {
+                if isRecording {
                     Circle().fill(.red).frame(width: 6, height: 6).accessibilityHidden(true)
                 } else if assistant.isBusy {
-                    ProgressView().controlSize(.mini).tint(sky)
+                    ProgressView().controlSize(.mini).tint(palette.accent)
                 } else if assistant.hasReply {
-                    Circle().fill(sky).frame(width: 5, height: 5).accessibilityHidden(true)
+                    Circle().fill(palette.accent).frame(width: 5, height: 5).accessibilityHidden(true)
                 }
-                Text(configuration.configuration == nil ? "Conecta desde tu iPhone"
-                     : assistant.isVoiceActive ? "\(assistant.voicePhase == .recording ? "Grabando…" : "Preparando tu voz…") Toca aquí para cancelar."
-                     : assistant.isDictating ? "Te escucho…"
-                     : assistant.hasReply || assistant.isBusy ? assistant.phrase : "Estoy aquí. Cuéntame.")
+                Text(tickerText)
                     .font(.system(size: 11, weight: .medium, design: .rounded))
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: assistant.isVoiceActive ? "xmark" : "chevron.right").font(.system(size: 9, weight: .bold)).foregroundStyle(sky)
+                    .id(tickerText)
+                    .transition(.push(from: .bottom))
+                if assistant.isBusy && assistant.steps.count > 1 {
+                    Text("\(assistant.steps.count)")
+                        .font(.system(size: 9, weight: .bold))
+                        .monospacedDigit()
+                        .padding(.horizontal, 5).padding(.vertical, 1)
+                        .background(palette.accent.opacity(0.25), in: Capsule())
+                        .accessibilityLabel("\(assistant.steps.count) pasos")
+                }
+                Image(systemName: assistant.isVoiceActive ? "xmark" : "chevron.right")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(palette.accent)
             }
             .padding(.horizontal, 10)
             .frame(height: 34)
             .background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 12))
             .clipped()
             .contentShape(Rectangle())
+            .animation(.easeOut(duration: 0.25), value: tickerText)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(assistant.isVoiceActive ? "Cancelar voz sin enviar" : assistant.isBusy ? "Ver estado de la petición" : "Leer respuesta completa")
+        .accessibilityLabel(assistant.isVoiceActive ? "Cancelar voz sin enviar" : tickerText)
+        .accessibilityHint(assistant.isBusy ? "Ver los pasos" : "Leer la respuesta completa")
+    }
+
+    private var bottomBar: some View {
+        HStack(spacing: 6) {
+            roundButton("clock.arrow.circlepath", label: "Historial") { open(.history) }
+            Button(action: quickPress) {
+                HStack(spacing: 5) {
+                    Image(systemName: primaryIcon)
+                        .font(.system(size: 15, weight: .semibold))
+                    Text(primaryTitle)
+                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                }
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .foregroundStyle(ink)
+                .background(LinearGradient(colors: [palette.accent, palette.main],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing), in: Capsule())
+                .overlay(Capsule().strokeBorder(.white.opacity(0.35), lineWidth: 1))
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .primaryDoubleTapAction()
+            .accessibilityHint("Con Doble toque también puedes empezar o terminar de hablar.")
+            roundButton("bolt.fill", label: "Atajos") { open(.shortcuts) }
+        }
+    }
+
+    private func roundButton(_ icon: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(palette.accent)
+                .frame(width: 38, height: 38)
+                .background(.white.opacity(0.08), in: Circle())
+                .overlay(Circle().strokeBorder(palette.accent.opacity(0.18), lineWidth: 1))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 
     private var primaryTitle: String {
-        if assistant.isBusy { return "Ver progreso" }
-        if assistant.voicePhase == .recording { return "Terminar" }
+        if assistant.isBusy { return "Pasos" }
+        if isRecording { return "Enviar" }
         if assistant.isVoiceActive || assistant.isDictating { return "Cancelar" }
+        if assistant.isSpeaking { return "Callar" }
         return "Hablar"
     }
 
     private var primaryIcon: String {
-        if assistant.isBusy { return "ellipsis" }
-        if assistant.voicePhase == .recording { return "stop.fill" }
-        return assistant.isVoiceActive || assistant.isDictating ? "xmark" : "waveform"
+        if assistant.isBusy { return "list.bullet" }
+        if isRecording { return "arrow.up" }
+        if assistant.isVoiceActive || assistant.isDictating { return "xmark" }
+        if assistant.isSpeaking { return "speaker.slash.fill" }
+        return "waveform"
     }
 
-    private func primaryAction() {
+    // MARK: - Gestures
+
+    private var pressGesture: some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { value in
+                if !pressBegan {
+                    pressBegan = true
+                    scheduleHold()
+                } else if !isHolding, abs(value.translation.width) > 12 || abs(value.translation.height) > 12 {
+                    // Moving the finger turns the press into a swipe.
+                    holdTimer?.cancel()
+                }
+            }
+            .onEnded { value in
+                holdTimer?.cancel()
+                holdTimer = nil
+                pressBegan = false
+                if isHolding {
+                    isHolding = false
+                    assistant.finishVoice()
+                    return
+                }
+                let dx = value.translation.width
+                let dy = value.translation.height
+                if abs(dy) > 35, abs(dy) > abs(dx) {
+                    open(dy > 0 ? .history : .shortcuts)
+                } else if abs(dx) < 12, abs(dy) < 12 {
+                    quickPress()
+                }
+            }
+    }
+
+    private func scheduleHold() {
+        holdTimer?.cancel()
+        holdTimer = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(280))
+            guard !Task.isCancelled, pressBegan else { return }
+            beginHold()
+        }
+    }
+
+    private func beginHold() {
+        guard configuration.configuration != nil else {
+            open(.settings)
+            return
+        }
+        guard !assistant.isBusy, !assistant.isVoiceActive, !assistant.isDictating else { return }
+        isHolding = true
+        assistant.startVoice(holdToTalk: true)
+    }
+
+    /// Quick press: start hands-free listening, or end whatever is in progress.
+    private func quickPress() {
         if assistant.isBusy { open(.waiting) }
-        else if assistant.voicePhase == .recording { assistant.finishVoice() }
+        else if isRecording { assistant.finishVoice() }
         else if assistant.isVoiceActive { assistant.cancelVoice() }
         else if assistant.isDictating { assistant.cancelDictation() }
-        else { assistant.startVoice(configuration: configuration.configuration, bridge: configuration) }
+        else if assistant.isSpeaking { assistant.stopSpeaking() }
+        else if configuration.configuration == nil { open(.settings) }
+        else { assistant.startVoice() }
     }
 
-    private func open(_ destination: Panel) {
-        assistant.cancelVoice()
+    // MARK: - Navigation
+
+    private func open(_ destination: WatchPanel) {
+        assistant.cancelVoice(silently: true)
         assistant.cancelDictation()
         panel = destination
     }
 
-    private func voiceButton(_ text: String) -> some View {
-        Button {
-            if assistant.isSpeaking { assistant.stopSpeaking() }
-            else { assistant.listen(to: text) }
-        } label: {
-            Label(assistant.isSpeaking ? "Detener voz" : "Escuchar",
-                  systemImage: assistant.isSpeaking ? "stop.fill" : "speaker.wave.2.fill")
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .frame(maxWidth: .infinity, minHeight: 42)
-        }
-        .tint(sky)
-    }
-
-    private var reply: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack(spacing: 8) {
-                        GrokiCharacter(state: assistant.characterState, isSpeaking: assistant.isSpeaking)
-                            .frame(width: 46, height: 46)
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("GROKI").font(.system(size: 12, weight: .heavy)).tracking(2)
-                            Text("Tu asistente").font(.caption2).foregroundStyle(sky)
-                        }
-                    }
-                    Text(assistant.phrase).font(.body).fixedSize(horizontal: false, vertical: true)
-                    voiceButton(assistant.phrase)
-                    if let notice = assistant.speechNotice { Text(notice).font(.footnote).foregroundStyle(.secondary) }
-                    if assistant.canRetry {
-                        Button("Reintentar envío") {
-                            panel = nil
-                            assistant.retry(configuration: configuration.configuration)
-                        }.tint(sky)
-                    }
-                }.padding(.horizontal, 5)
-            }
-            .navigationTitle("Respuesta")
-            .navigationBarTitleDisplayMode(.inline)
+    private func panelDismissed() {
+        if !assistant.isVoiceActive { assistant.endInput() }
+        if assistant.pendingConfirmation != nil { assistant.confirmPending(send: false) }
+        if useSystemDictationAfterDismiss {
+            useSystemDictationAfterDismiss = false
+            assistant.startDictation()
         }
     }
 
-    private var waiting: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 12) {
-                    GrokiCharacter(state: .thinking).frame(height: 90)
-                    Text("Estoy en ello…").font(.headline)
-                    if let since = assistant.waitingSince {
-                        Text(since, style: .timer).monospacedDigit().foregroundStyle(sky)
-                    }
-                    Text("Puedes dejar esta pantalla abierta. Cuando tenga respuesta, aparecerá aquí.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                    Button("Dejar de esperar") { assistant.stopWaiting() }
-                    Text("Esto no cancela la tarea que ya está haciendo Grok Bot.")
-                        .font(.caption2).foregroundStyle(.secondary)
-                }.padding(.horizontal, 5)
-            }
-            .navigationTitle("Tu petición")
-            .navigationBarTitleDisplayMode(.inline)
+    private func processLaunchRequest() {
+        guard scenePhase == .active, let request = router.pending else { return }
+        router.pending = nil
+        switch request {
+        case .talk:
+            panel = nil
+            if !assistant.isVoiceActive, !assistant.isBusy { assistant.startVoice() }
+        case .send(let text):
+            panel = nil
+            assistant.submit(text)
+        case .history:
+            open(.history)
+        case .shortcuts:
+            open(.shortcuts)
         }
     }
 
-    private var composer: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    TextField("Escribe a Groki", text: $draft)
-                        .textContentType(.none)
-                        .onChange(of: draft) { _, value in
-                            if value.count > 500 { draft = String(value.prefix(500)) }
-                        }
-                        .accessibilityLabel("Mensaje para Groki")
-                    if !draft.isEmpty { Text(draft).font(.footnote).fixedSize(horizontal: false, vertical: true) }
-                    Text("\(draft.count)/500 caracteres").font(.caption2).foregroundStyle(.secondary)
-                    Button {
-                        let text = draft
-                        draft = ""
-                        panel = nil
-                        assistant.sendWritten(text, configuration: configuration.configuration)
-                    } label: {
-                        Label("Enviar", systemImage: "arrow.up").frame(maxWidth: .infinity)
-                    }
-                    .tint(sky)
-                    .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                              || assistant.isBusy || configuration.configuration == nil)
-                    if assistant.isBusy {
-                        Text("Puedes preparar el mensaje mientras esperas la respuesta anterior.").font(.footnote)
-                    } else if configuration.configuration == nil {
-                        Text("Conecta primero a Groki desde el iPhone.").font(.footnote)
-                    }
-                    Text("También puedes escribir con el teclado de tu iPhone cercano.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
-            }
-            .navigationTitle("Escribir")
-            .navigationBarTitleDisplayMode(.inline)
-            .task { assistant.beginInput() }
+    @ViewBuilder
+    private func panelView(_ item: WatchPanel) -> some View {
+        let close = { panel = nil }
+        switch item {
+        case .history:
+            HistoryPanel(palette: palette, close: close)
+        case .shortcuts:
+            ShortcutsPanel(palette: palette, close: close,
+                           openComposer: { panel = .composer },
+                           openSystemDictation: {
+                               useSystemDictationAfterDismiss = true
+                               panel = nil
+                           })
+        case .settings:
+            SettingsPanel(palette: palette, close: close,
+                          openHistory: { panel = .history },
+                          openSystemDictation: {
+                              useSystemDictationAfterDismiss = true
+                              panel = nil
+                          })
+        case .composer:
+            ComposerPanel(palette: palette, close: close)
+        case .reply:
+            ReplyPanel(palette: palette, close: close)
+        case .waiting:
+            WaitingPanel(palette: palette)
+        case .confirm:
+            ConfirmPanel(palette: palette, close: close)
         }
     }
+}
 
-    private var history: some View {
-        NavigationStack {
-            ScrollViewReader { reader in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 12) {
-                        if assistant.messages.isEmpty {
-                            Text("Aquí guardaremos nuestras últimas diez frases.")
-                                .font(.footnote).foregroundStyle(.secondary).padding(.vertical)
-                        }
-                        ForEach(assistant.messages) { message in
-                            VStack(alignment: .leading, spacing: 7) {
-                                HStack {
-                                    Text(message.speaker == .user ? "TÚ" : "GROKI")
-                                        .font(.system(size: 10, weight: .bold)).tracking(1)
-                                        .foregroundStyle(message.speaker == .user ? .secondary : sky)
-                                    Spacer()
-                                    Text(message.date, style: .time).font(.caption2).foregroundStyle(.secondary)
-                                }
-                                Text(message.text).font(.system(size: 14, design: .rounded))
-                                    .fixedSize(horizontal: false, vertical: true)
-                                if message.speaker == .groki { voiceButton(message.text) }
-                            }
-                            .padding(12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(message.speaker == .user ? Color.white.opacity(0.07) : sky.opacity(0.10),
-                                        in: RoundedRectangle(cornerRadius: 18))
-                            .id(message.id)
-                        }
-                    }
-                }
-                .onAppear {
-                    if let last = assistant.messages.last { reader.scrollTo(last.id, anchor: .bottom) }
-                }
-                .onChange(of: assistant.messages.last?.id) { _, id in
-                    if let id { reader.scrollTo(id, anchor: .bottom) }
-                }
-            }
-            .navigationTitle("Conversación")
-            .navigationBarTitleDisplayMode(.inline)
-        }
-    }
-    private var settings: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    Button { panel = .history } label: { Label("Conversación", systemImage: "clock.arrow.circlepath") }
-                    if assistant.hasReply {
-                        Button { panel = .reply } label: { Label("Última respuesta", systemImage: "text.bubble") }
-                    }
-                }
-                Section("Hablar") {
-                    Text("Toca la cara, habla y haz una pausa. Máximo 20 segundos. El iPhone cercano puede estar bloqueado; activa la voz una vez en su app Groki.")
-                        .font(.footnote)
-                    Button("Dictado de Apple") {
-                        useSystemDictationAfterDismiss = true
-                        panel = nil
-                    }
-                    Text("Alternativa con el selector de Apple si el iPhone no responde.")
-                        .font(.caption2).foregroundStyle(.secondary)
-                }
-                Section("Voz a tu gusto") {
-                    Label("En silencio", systemImage: "speaker.slash.fill")
-                    Text("Groki nunca habla por su cuenta. Pulsa Escuchar cuando quieras oír una respuesta.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                    Button("Detener voz") { assistant.stopSpeaking() }
-                    if let notice = assistant.speechNotice { Text(notice).font(.footnote) }
-                }
-                Section("Avisos") {
-                    Button("Activar avisos sin sonido") {
-                        Task { await assistant.enableNotifications() }
-                    }
-                    Text(assistant.notificationNotice).font(.footnote)
-                    Text("Si la respuesta llega mientras Groki sigue activo en segundo plano, verás un aviso. Si watchOS lo suspende, aún no podrá avisarte: falta conectar las notificaciones de Grok Bot.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                Section("Conexión") {
-                    Text(configuration.configuration == nil ? "Abre Groki en el iPhone para conectar tu asistente." : "Asistente conectado")
-                        .font(.footnote)
-                    Text(configuration.status).font(.footnote).foregroundStyle(.secondary)
-                    Text("Mantén Groki abierto mientras esperas. La voz se convierte en texto localmente en tu iPhone, en español.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                if let notice = assistant.historyNotice { Text(notice).font(.footnote) }
-            }
-            .task { await assistant.refreshNotificationStatus() }
-            .navigationTitle("Ajustes")
-            .navigationBarTitleDisplayMode(.inline)
+private extension View {
+    /// Double Tap (Apple Watch Series 9 / Ultra 2 and later) runs the main button.
+    @ViewBuilder
+    func primaryDoubleTapAction() -> some View {
+        if #available(watchOS 11.0, *) {
+            handGestureShortcut(.primaryAction)
+        } else {
+            self
         }
     }
 }

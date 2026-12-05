@@ -19,6 +19,9 @@ final class ConfigurationStore: NSObject, ObservableObject, WCSessionDelegate {
 
     @Published private(set) var configuration: AssistantConfiguration?
     @Published private(set) var status = "Conecta a Groki desde tu iPhone."
+    @Published private(set) var settings: GrokiSettings
+    private nonisolated static let settingsKey = "grokiSettings.v2"
+    private nonisolated static let settingsField = "grokiSettings"
 
     private struct Envelope: Codable, Sendable {
         let configuration: AssistantConfiguration
@@ -35,6 +38,7 @@ final class ConfigurationStore: NSObject, ObservableObject, WCSessionDelegate {
     private nonisolated static let revisionField = "grokiConfigurationRevision"
 
     override init() {
+        settings = GrokiSettings.load(from: UserDefaults.standard.data(forKey: Self.settingsKey))
         super.init()
         do {
             if let data = try KeychainStore.load(account: Self.account) {
@@ -108,11 +112,47 @@ final class ConfigurationStore: NSObject, ObservableObject, WCSessionDelegate {
     }
     #endif
 
+    /// Preferences travel separately from the Keychain configuration: they hold no secrets.
+    func updateSettings(_ updated: GrokiSettings) {
+        var next = updated.normalized()
+        next.updatedAt = Date()
+        adoptSettings(next)
+        pushSettings()
+    }
+
+    private func adoptSettings(_ incoming: GrokiSettings) {
+        settings = incoming
+        if let data = incoming.encoded() { UserDefaults.standard.set(data, forKey: Self.settingsKey) }
+    }
+
+    private func pushSettings() {
+        guard let session, session.activationState == .activated, let data = settings.encoded() else { return }
+        #if os(iOS)
+        guard session.isPaired, session.isWatchAppInstalled else { return }
+        #endif
+        try? session.updateApplicationContext([Self.settingsField: data])
+    }
+
+    private func receiveSettings(_ data: Data) {
+        guard let incoming = try? JSONDecoder().decode(GrokiSettings.self, from: data),
+              incoming.updatedAt > settings.updatedAt else { return }
+        adoptSettings(incoming)
+    }
+
+    nonisolated func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
+        guard let data = applicationContext[Self.settingsField] as? Data else { return }
+        Task { @MainActor [weak self] in self?.receiveSettings(data) }
+    }
+
     private func activated(succeeded: Bool) {
         guard succeeded else {
             status = "No se ha podido activar la conexión con el reloj. Abre ambas apps de nuevo."
             return
         }
+        if let data = session?.receivedApplicationContext[Self.settingsField] as? Data {
+            receiveSettings(data)
+        }
+        pushSettings()
         #if os(iOS)
         sendConfiguration()
         #elseif os(watchOS)
@@ -262,7 +302,10 @@ final class ConfigurationStore: NSObject, ObservableObject, WCSessionDelegate {
     }
 
     nonisolated func sessionWatchStateDidChange(_ session: WCSession) {
-        Task { @MainActor [weak self] in self?.sendConfiguration() }
+        Task { @MainActor [weak self] in
+            self?.sendConfiguration()
+            self?.pushSettings()
+        }
     }
     #endif
 }

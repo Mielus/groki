@@ -11,7 +11,8 @@ final class WatchVoiceRecorder {
     private var generation: UUID?
     private var detector = VoiceActivityDetector()
 
-    func record() async throws -> Data {
+    /// - Parameter holdToTalk: keep recording through pauses until `stopAndSend()` (button released).
+    func record(holdToTalk: Bool = false) async throws -> Data {
         let id = UUID()
         generation = id
         let granted = await AVAudioApplication.requestRecordPermission()
@@ -39,7 +40,7 @@ final class WatchVoiceRecorder {
                     ])
                     self.recorder = recorder
                     recorder.isMeteringEnabled = true
-                    detector = VoiceActivityDetector()
+                    detector = VoiceActivityDetector(stopsOnPause: !holdToTalk)
                     guard recorder.record(forDuration: 20) else { throw VoiceError.recordingFailed }
                     onStarted?()
                     let started = Date()

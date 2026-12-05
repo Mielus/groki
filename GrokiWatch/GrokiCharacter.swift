@@ -17,7 +17,7 @@ enum GrokiCharacterState: Equatable, Sendable {
 
     var label: String {
         switch self {
-        case .idle: "Tócame para hablar"
+        case .idle: "Mantén pulsado para hablar"
         case .listening: "Te escucho"
         case .thinking: "Estoy en ello"
         case .response(let mood):
@@ -39,10 +39,11 @@ struct GrokiCharacter: View {
     let state: GrokiCharacterState
     var isSpeaking = false
     var allowsAnimation = true
+    var theme: GrokiTheme = .azul
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
-    private let blue = Color(red: 0.02, green: 0.61, blue: 0.96)
+    private var palette: GrokiPalette { GrokiPalette(theme) }
     private let ink = Color(red: 0.005, green: 0.018, blue: 0.045)
 
     var body: some View {
@@ -65,7 +66,7 @@ struct GrokiCharacter: View {
         let tilt = reduceMotion ? 0 : sin(time * 0.75) * (state == .listening ? 1.5 : 3.0)
         return ZStack {
             Circle()
-                .fill(RadialGradient(colors: [blue.opacity(0.26 + speechPulse * 0.10), .clear],
+                .fill(RadialGradient(colors: [palette.main.opacity(0.26 + speechPulse * 0.10), .clear],
                                      center: .center, startRadius: 55, endRadius: 95))
                 .frame(width: 190, height: 190)
             ZStack {
@@ -85,12 +86,11 @@ struct GrokiCharacter: View {
                     .fill(.black)
                     .frame(width: 143, height: 143)
                 Circle()
-                    .fill(RadialGradient(colors: [Color(red: 0.08, green: 0.69, blue: 1), blue,
-                                                   Color(red: 0.015, green: 0.40, blue: 0.69)],
+                    .fill(RadialGradient(colors: [palette.highlight, palette.main, palette.shade],
                                          center: .init(x: 0.35, y: 0.29), startRadius: 2, endRadius: 145))
                     .frame(width: 137, height: 137)
                     .overlay {
-                        Circle().strokeBorder(Color(red: 0.14, green: 0.72, blue: 1).opacity(0.45), lineWidth: 0.8)
+                        Circle().strokeBorder(palette.rim.opacity(0.45), lineWidth: 0.8)
                     }
                 eyes(time: time, speechPulse: speechPulse)
                     .offset(x: gazeX(time), y: state.mood == .thinking ? -9 : state.mood == .sad ? 5 : 0)
@@ -155,6 +155,31 @@ struct GrokiCharacter: View {
                         - speechPulse * 6)
                 .rotationEffect(.degrees(state.mood == .sad ? side * -15 : 9))
         }
+    }
+}
+
+/// Tones of the character's screen derived from one theme colour.
+/// `.azul` reproduces the original hand-picked blues.
+struct GrokiPalette {
+    let main: Color
+    let highlight: Color
+    let shade: Color
+    let rim: Color
+    /// Lighter tint for text and controls around the character.
+    let accent: Color
+
+    init(_ theme: GrokiTheme) {
+        let c = theme.rgb
+        func tone(_ transform: (Double) -> Double) -> Color {
+            Color(red: min(max(transform(c.red), 0), 1),
+                  green: min(max(transform(c.green), 0), 1),
+                  blue: min(max(transform(c.blue), 0), 1))
+        }
+        main = tone { $0 }
+        highlight = tone { $0 + 0.07 }
+        shade = tone { $0 * 0.68 }
+        rim = tone { $0 + 0.12 }
+        accent = tone { $0 + (1 - $0) * 0.37 }
     }
 }
 

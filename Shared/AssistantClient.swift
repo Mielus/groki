@@ -89,11 +89,18 @@ actor AssistantClient {
         self.deliveryTimeout = deliveryTimeout
     }
 
+    /// - Parameters:
+    ///   - replyID: reuse the same id when resending a queued request so the routine can deduplicate.
+    ///   - onStatus: called once per intermediate `{"type":"status"}` message, in order.
     func perform(
         action: AssistantAction,
         text: String,
         configuration: AssistantConfiguration,
-        onAccepted: @escaping @Sendable () async -> Void = {}
+        replyID: UUID = UUID(),
+        conversationID: String? = nil,
+        sentAt: Date = Date(),
+        onAccepted: @escaping @Sendable () async -> Void = {},
+        onStatus: @escaping @Sendable (AssistantStatus) async -> Void = { _ in }
     ) async throws -> AssistantReply {
         try Task.checkCancellation()
         do {
@@ -101,7 +108,8 @@ actor AssistantClient {
         } catch {
             throw AssistantError.configurationInvalid
         }
-        let payload = AssistantRequest(action: action, text: text)
+        let payload = AssistantRequest(action: action, text: text, replyID: replyID, date: sentAt,
+                                       conversationID: conversationID)
         var request = URLRequest(url: configuration.webhookURL)
         request.httpMethod = "POST"
         request.timeoutInterval = deliveryTimeout
@@ -109,12 +117,17 @@ actor AssistantClient {
         request.setValue("Bearer \(configuration.key)", forHTTPHeaderField: "Authorization")
         request.setValue(configuration.key, forHTTPHeaderField: "X-Automation-Key")
         request.httpBody = try JSONEncoder().encode(payload)
+        let delivery: AssistantHTTPResponse
         do {
-            let result = try await send(request, within: .seconds(deliveryTimeout))
-            guard result.statusCode == 200 else { throw AssistantError.deliveryFailed }
+            delivery = try await send(request, within: .seconds(deliveryTimeout))
         } catch {
             try Task.checkCancellation()
-            throw AssistantError.deliveryFailed
+            throw AssistantError.offline
+        }
+        switch delivery.statusCode {
+        case 200..<300: break
+        case 408, 429, 500..<600: throw AssistantError.offline
+        default: throw AssistantError.deliveryFailed
         }
 
         // Un 200 solo confirma recepción. Su cuerpo jamás se trata como respuesta.
@@ -123,6 +136,7 @@ actor AssistantClient {
         try Task.checkCancellation()
         await onAccepted()
         var since = (try? await cursorStore.load(for: configuration.channel)) ?? "all"
+        var seenStatuses = Set<String>()
 
         while clock.now < deadline {
             try Task.checkCancellation()
@@ -149,6 +163,12 @@ actor AssistantClient {
                         since = id
                         // Si el llavero está temporalmente bloqueado, se conserva el cursor en memoria.
                         try? await cursorStore.save(id, for: configuration.channel)
+                    }
+                    for status in parsed.statuses {
+                        let key = status.messageID ?? status.text
+                        guard seenStatuses.insert(key).inserted else { continue }
+                        try Task.checkCancellation()
+                        await onStatus(status)
                     }
                     try Task.checkCancellation()
                     if let reply = parsed.reply { return reply }

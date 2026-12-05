@@ -51,15 +51,15 @@ final class AssistantClientTests: XCTestCase {
         XCTAssertEqual(saved, "matching-message-id")
     }
 
-    func testNon200DoesNotPollOrRetryPOST() async throws {
-        let transport = TestAssistantTransport(mode: .httpFailure)
+    func testRejectedPOSTDoesNotPollOrRetry() async throws {
+        let transport = TestAssistantTransport(mode: .httpRejected)
         let accepted = AcceptanceProbe()
         let client = AssistantClient(transport: transport, cursorStore: MemoryCursorStore())
         do {
             _ = try await client.perform(action: .ping, text: "", configuration: configuration) {
                 await accepted.record()
             }
-            XCTFail("Un estado distinto de 200 debe fallar.")
+            XCTFail("Un 401 debe fallar.")
         } catch AssistantError.deliveryFailed {
             // Resultado esperado.
         } catch {
@@ -75,13 +75,27 @@ final class AssistantClientTests: XCTestCase {
         XCTAssertEqual(body.action, .ping)
     }
 
-    func testNetworkFailureDoesNotRetryPOST() async {
+    func testTemporaryServerErrorIsReportedAsOfflineWithoutPolling() async {
+        let transport = TestAssistantTransport(mode: .httpUnavailable)
+        let client = AssistantClient(transport: transport, cursorStore: MemoryCursorStore())
+        do {
+            _ = try await client.perform(action: .talk, text: "Hola", configuration: configuration)
+            XCTFail("Un 503 debe permitir reintentar más tarde.")
+        } catch AssistantError.offline {
+        } catch {
+            XCTFail("Error inesperado: \(type(of: error))")
+        }
+        let requests = await transport.recordedRequests()
+        XCTAssertEqual(requests.count, 1)
+    }
+
+    func testNetworkFailureIsOfflineAndDoesNotRetryPOST() async {
         let transport = TestAssistantTransport(mode: .transportFailure)
         let client = AssistantClient(transport: transport, cursorStore: MemoryCursorStore())
         do {
             _ = try await client.perform(action: .talk, text: "Hola", configuration: configuration)
             XCTFail("Una caída de red debe fallar.")
-        } catch AssistantError.deliveryFailed {
+        } catch AssistantError.offline {
         } catch {
             XCTFail("Error inesperado: \(type(of: error))")
         }
@@ -97,7 +111,7 @@ final class AssistantClientTests: XCTestCase {
         do {
             _ = try await client.perform(action: .talk, text: "Hola", configuration: configuration)
             XCTFail("Un envío bloqueado debe agotar el plazo.")
-        } catch AssistantError.deliveryFailed {
+        } catch AssistantError.offline {
         } catch {
             XCTFail("Error inesperado: \(type(of: error))")
         }
@@ -160,6 +174,30 @@ final class AssistantClientTests: XCTestCase {
         XCTAssertEqual(requests.filter { $0.httpMethod == "GET" }.count, 1)
     }
 
+    func testStatusStepsArriveInOrderOnceAndThenTheFinalReply() async throws {
+        let transport = TestAssistantTransport(mode: .statusThenReply)
+        let steps = StepRecorder()
+        let client = AssistantClient(
+            transport: transport, cursorStore: MemoryCursorStore(),
+            pollInterval: .milliseconds(1), replyTimeout: .seconds(1)
+        )
+        let replyID = UUID()
+        let reply = try await client.perform(
+            action: .talk, text: "Busca vuelos", configuration: configuration,
+            replyID: replyID, conversationID: "conversation-1",
+            onStatus: { await steps.record($0.text) }
+        )
+        let recorded = await steps.values
+        XCTAssertEqual(recorded, ["Buscando vuelos…", "Comparando precios…"])
+        XCTAssertEqual(reply.replyId, replyID.uuidString)
+        XCTAssertEqual(reply.text, "Respuesta real del canal")
+        let requests = await transport.recordedRequests()
+        let post = try XCTUnwrap(requests.first)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(post.httpBody)) as? [String: Any])
+        XCTAssertEqual(json["conversationId"] as? String, "conversation-1")
+        XCTAssertEqual(json["replyId"] as? String, replyID.uuidString)
+    }
+
     private func queryValue(_ name: String, in request: URLRequest) -> String? {
         guard let url = request.url else { return nil }
         return URLComponents(url: url, resolvingAgainstBaseURL: false)?
@@ -172,6 +210,11 @@ private actor AcceptanceProbe {
     func record() { count += 1 }
 }
 
+private actor StepRecorder {
+    private(set) var values: [String] = []
+    func record(_ value: String) { values.append(value) }
+}
+
 private actor MemoryCursorStore: ReplyCursorStore {
     private var values: [String: String] = [:]
     func load(for channel: String) -> String? { values[channel] }
@@ -180,8 +223,8 @@ private actor MemoryCursorStore: ReplyCursorStore {
 
 private actor TestAssistantTransport: AssistantTransport {
     enum Mode: Sendable {
-        case replyAfterOtherMessage, httpFailure, transportFailure, hangingPost
-        case neverReply, expiredCursor, hangingPoll
+        case replyAfterOtherMessage, httpRejected, httpUnavailable, transportFailure, hangingPost
+        case neverReply, expiredCursor, hangingPoll, statusThenReply
     }
 
     private let mode: Mode
@@ -203,7 +246,8 @@ private actor TestAssistantTransport: AssistantTransport {
         requests.append(request)
         if request.httpMethod == "POST" {
             if mode == .transportFailure { throw URLError(.notConnectedToInternet) }
-            if mode == .httpFailure { return AssistantHTTPResponse(data: Data(), statusCode: 503) }
+            if mode == .httpRejected { return AssistantHTTPResponse(data: Data(), statusCode: 401) }
+            if mode == .httpUnavailable { return AssistantHTTPResponse(data: Data(), statusCode: 503) }
             if mode == .hangingPost { try await Task.sleep(for: .seconds(60)) }
             guard let body = request.httpBody else { throw URLError(.badServerResponse) }
             replyID = try JSONDecoder().decode(AssistantRequest.self, from: body).replyId
@@ -219,10 +263,29 @@ private actor TestAssistantTransport: AssistantTransport {
         if mode == .expiredCursor, polls == 1 {
             return AssistantHTTPResponse(data: Data(), statusCode: 400)
         }
+        if mode == .statusThenReply, polls == 1 {
+            return try statuses(["Buscando vuelos…"], firstID: 1)
+        }
+        if mode == .statusThenReply, polls == 2 {
+            // The first step again (cursor rewound) must not be reported twice.
+            return try statuses(["Buscando vuelos…", "Comparando precios…"], firstID: 1)
+        }
         if mode == .replyAfterOtherMessage, polls == 1 {
             return try message(id: "other-message-id", replyID: "different-reply-id", text: "Otra petición")
         }
         return try message(id: "matching-message-id", replyID: replyID, text: "Respuesta real del canal")
+    }
+
+    private func statuses(_ texts: [String], firstID: Int) throws -> AssistantHTTPResponse {
+        var data = Data()
+        for (offset, text) in texts.enumerated() {
+            let inner = try JSONSerialization.data(withJSONObject: ["replyId": replyID, "type": "status", "text": text])
+            let envelope = ["id": "status-\(firstID + offset)", "event": "message",
+                            "message": String(decoding: inner, as: UTF8.self)]
+            data.append(try JSONEncoder().encode(envelope))
+            data.append(Data("\n".utf8))
+        }
+        return AssistantHTTPResponse(data: data, statusCode: 200)
     }
 
     private func message(id: String, replyID: String, text: String) throws -> AssistantHTTPResponse {
