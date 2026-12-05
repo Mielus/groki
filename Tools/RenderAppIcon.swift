@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// Reuses the actual SwiftUI character so the launcher and app stay consistent.
-/// Run with AssistantProtocol.swift and GrokiCharacter.swift as source inputs.
+/// Run with AssistantProtocol.swift, GrokiSettings.swift and GrokiCharacter.swift as source inputs.
 @main
 struct RenderAppIcon {
     @MainActor

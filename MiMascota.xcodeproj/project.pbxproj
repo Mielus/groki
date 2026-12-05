@@ -5,6 +5,32 @@
 	"objectVersion" = "56";
 	"archiveVersion" = "1";
 	"objects" = {
+"F70000000000000000000001" = { "isa" = "PBXFileReference"; "path" = "GrokiSettings.swift"; "lastKnownFileType" = "sourcecode.swift"; "sourceTree" = "<group>"; };
+"F70000000000000000000002" = { "isa" = "PBXFileReference"; "path" = "ConversationHistory.swift"; "lastKnownFileType" = "sourcecode.swift"; "sourceTree" = "<group>"; };
+"F70000000000000000000003" = { "isa" = "PBXFileReference"; "path" = "OfflineQueue.swift"; "lastKnownFileType" = "sourcecode.swift"; "sourceTree" = "<group>"; };
+"F70000000000000000000004" = { "isa" = "PBXFileReference"; "path" = "GrokiSnapshot.swift"; "lastKnownFileType" = "sourcecode.swift"; "sourceTree" = "<group>"; };
+"F70000000000000000000005" = { "isa" = "PBXFileReference"; "path" = "GrokiIntents.swift"; "lastKnownFileType" = "sourcecode.swift"; "sourceTree" = "<group>"; };
+"F70000000000000000000006" = { "isa" = "PBXFileReference"; "path" = "WatchPanels.swift"; "lastKnownFileType" = "sourcecode.swift"; "sourceTree" = "<group>"; };
+"F70000000000000000000007" = { "isa" = "PBXFileReference"; "path" = "GrokiWatch.entitlements"; "lastKnownFileType" = "text.plist.entitlements"; "sourceTree" = "<group>"; };
+"F70000000000000000000008" = { "isa" = "PBXFileReference"; "path" = "GrokiWidget.entitlements"; "lastKnownFileType" = "text.plist.entitlements"; "sourceTree" = "<group>"; };
+"F70000000000000000000009" = { "isa" = "PBXFileReference"; "path" = "CustomizationView.swift"; "lastKnownFileType" = "sourcecode.swift"; "sourceTree" = "<group>"; };
+"F7000000000000000000000A" = { "isa" = "PBXFileReference"; "path" = "GrokiV2Tests.swift"; "lastKnownFileType" = "sourcecode.swift"; "sourceTree" = "<group>"; };
+"F80000000000000000000001" = { "isa" = "PBXBuildFile"; "fileRef" = "F70000000000000000000001"; };
+"F80000000000000000000002" = { "isa" = "PBXBuildFile"; "fileRef" = "F70000000000000000000001"; };
+"F80000000000000000000003" = { "isa" = "PBXBuildFile"; "fileRef" = "F70000000000000000000001"; };
+"F80000000000000000000004" = { "isa" = "PBXBuildFile"; "fileRef" = "F70000000000000000000001"; };
+"F80000000000000000000005" = { "isa" = "PBXBuildFile"; "fileRef" = "F70000000000000000000002"; };
+"F80000000000000000000006" = { "isa" = "PBXBuildFile"; "fileRef" = "F70000000000000000000002"; };
+"F80000000000000000000007" = { "isa" = "PBXBuildFile"; "fileRef" = "F70000000000000000000003"; };
+"F80000000000000000000008" = { "isa" = "PBXBuildFile"; "fileRef" = "F70000000000000000000003"; };
+"F80000000000000000000009" = { "isa" = "PBXBuildFile"; "fileRef" = "F70000000000000000000004"; };
+"F8000000000000000000000A" = { "isa" = "PBXBuildFile"; "fileRef" = "F70000000000000000000004"; };
+"F8000000000000000000000B" = { "isa" = "PBXBuildFile"; "fileRef" = "F70000000000000000000004"; };
+"F8000000000000000000000C" = { "isa" = "PBXBuildFile"; "fileRef" = "F70000000000000000000005"; };
+"F8000000000000000000000D" = { "isa" = "PBXBuildFile"; "fileRef" = "F70000000000000000000006"; };
+"F8000000000000000000000E" = { "isa" = "PBXBuildFile"; "fileRef" = "F70000000000000000000009"; };
+"F8000000000000000000000F" = { "isa" = "PBXBuildFile"; "fileRef" = "F7000000000000000000000A"; };
+"F80000000000000000000010" = { "isa" = "PBXBuildFile"; "fileRef" = "B20000000000000000000001"; };
 "F60000000000000000000001" = { "isa" = "PBXFileReference"; "path" = "VoiceProtocol.swift"; "lastKnownFileType" = "sourcecode.swift"; "sourceTree" = "<group>"; };
 "F60000000000000000000011" = { "isa" = "PBXBuildFile"; "fileRef" = "F60000000000000000000001"; };
 "F60000000000000000000012" = { "isa" = "PBXBuildFile"; "fileRef" = "F60000000000000000000001"; };
@@ -91,11 +117,11 @@
 		"A80000000000000000000003" = {
 			"isa" = "XCBuildConfiguration";
 			"buildSettings" = {
-				"MARKETING_VERSION" = "1.0";
+				"MARKETING_VERSION" = "2.0";
 				"SWIFT_DEFAULT_ACTOR_ISOLATION" = "nonisolated";
 				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
 				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.productivity";
-				"CURRENT_PROJECT_VERSION" = "6";
+				"CURRENT_PROJECT_VERSION" = "7";
 				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.mimascota";
 "INFOPLIST_KEY_NSSpeechRecognitionUsageDescription" = "Groki convierte en texto, dentro de este iPhone, las frases grabadas en tu Apple Watch. No envía el audio a servicios de transcripción.";
 				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
@@ -158,11 +184,11 @@
 		"A80000000000000000000004" = {
 			"isa" = "XCBuildConfiguration";
 			"buildSettings" = {
-				"MARKETING_VERSION" = "1.0";
+				"MARKETING_VERSION" = "2.0";
 				"SWIFT_DEFAULT_ACTOR_ISOLATION" = "nonisolated";
 				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
 				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.productivity";
-				"CURRENT_PROJECT_VERSION" = "6";
+				"CURRENT_PROJECT_VERSION" = "7";
 				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.mimascota";
 "INFOPLIST_KEY_NSSpeechRecognitionUsageDescription" = "Groki convierte en texto, dentro de este iPhone, las frases grabadas en tu Apple Watch. No envía el audio a servicios de transcripción.";
 				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
@@ -211,14 +237,15 @@
 		"B80000000000000000000002" = {
 			"isa" = "XCBuildConfiguration";
 			"buildSettings" = {
-				"MARKETING_VERSION" = "1.0";
+				"CODE_SIGN_ENTITLEMENTS" = "GrokiWatch/GrokiWatch.entitlements";
+				"MARKETING_VERSION" = "2.0";
 				"DEVELOPMENT_TEAM" = "7LGKCKMQCS";
 				"SUPPORTED_PLATFORMS" = "watchos watchsimulator";
 				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.mimascota.watchkitapp";
-"INFOPLIST_KEY_NSMicrophoneUsageDescription" = "Groki graba tu voz solo cuando tocas su cara para enviar tu petición al asistente.";
+"INFOPLIST_KEY_NSMicrophoneUsageDescription" = "Groki graba tu voz solo mientras mantienes pulsada su cara, o después de tocarla, para enviar tu petición al asistente.";
 				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
 				"SWIFT_DEFAULT_ACTOR_ISOLATION" = "nonisolated";
-				"CURRENT_PROJECT_VERSION" = "6";
+				"CURRENT_PROJECT_VERSION" = "7";
 				"INFOPLIST_KEY_CFBundleDisplayName" = "Groki";
 				"INFOPLIST_KEY_WKCompanionAppBundleIdentifier" = "com.example.mimascota";
 				"TARGETED_DEVICE_FAMILY" = "4";
@@ -280,6 +307,8 @@
 				"B10000000000000000000003",
 				"B10000000000000000000004",
 				"B10000000000000000000005",
+				"F80000000000000000000001",
+				"F8000000000000000000000E",
 			);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
@@ -306,20 +335,22 @@
 				"A20000000000000000000003",
 				"A20000000000000000000004",
 				"A20000000000000000000005",
+				"F70000000000000000000009",
 			);
 			"sourceTree" = "<group>";
 		};
 		"B80000000000000000000003" = {
 			"isa" = "XCBuildConfiguration";
 			"buildSettings" = {
-				"MARKETING_VERSION" = "1.0";
+				"CODE_SIGN_ENTITLEMENTS" = "GrokiWatch/GrokiWatch.entitlements";
+				"MARKETING_VERSION" = "2.0";
 				"DEVELOPMENT_TEAM" = "7LGKCKMQCS";
 				"SUPPORTED_PLATFORMS" = "watchos watchsimulator";
 				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.mimascota.watchkitapp";
-"INFOPLIST_KEY_NSMicrophoneUsageDescription" = "Groki graba tu voz solo cuando tocas su cara para enviar tu petición al asistente.";
+"INFOPLIST_KEY_NSMicrophoneUsageDescription" = "Groki graba tu voz solo mientras mantienes pulsada su cara, o después de tocarla, para enviar tu petición al asistente.";
 				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
 				"SWIFT_DEFAULT_ACTOR_ISOLATION" = "nonisolated";
-				"CURRENT_PROJECT_VERSION" = "6";
+				"CURRENT_PROJECT_VERSION" = "7";
 				"INFOPLIST_KEY_CFBundleDisplayName" = "Groki";
 				"INFOPLIST_KEY_WKCompanionAppBundleIdentifier" = "com.example.mimascota";
 				"TARGETED_DEVICE_FAMILY" = "4";
@@ -392,7 +423,7 @@
 				);
 				"BUNDLE_LOADER" = "";
 				"SWIFT_VERSION" = "6.0";
-				"MARKETING_VERSION" = "1.0";
+				"MARKETING_VERSION" = "2.0";
 				"TARGETED_DEVICE_FAMILY" = "1";
 				"SKIP_INSTALL" = "YES";
 				"TEST_HOST" = "";
@@ -405,7 +436,7 @@
 				"SWIFT_STRICT_CONCURRENCY" = "complete";
 				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
 				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.mimascota.tests";
-				"CURRENT_PROJECT_VERSION" = "6";
+				"CURRENT_PROJECT_VERSION" = "7";
 			};
 			"name" = "Debug";
 		};
@@ -429,6 +460,10 @@
 				"B20000000000000000000003",
 				"B20000000000000000000004",
 				"B20000000000000000000005",
+				"F70000000000000000000001",
+				"F70000000000000000000002",
+				"F70000000000000000000003",
+				"F70000000000000000000004",
 			);
 			"sourceTree" = "<group>";
 		};
@@ -442,7 +477,7 @@
 				);
 				"BUNDLE_LOADER" = "";
 				"SWIFT_VERSION" = "6.0";
-				"MARKETING_VERSION" = "1.0";
+				"MARKETING_VERSION" = "2.0";
 				"TARGETED_DEVICE_FAMILY" = "1";
 				"SKIP_INSTALL" = "YES";
 				"TEST_HOST" = "";
@@ -455,7 +490,7 @@
 				"SWIFT_STRICT_CONCURRENCY" = "complete";
 				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
 				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.mimascota.tests";
-				"CURRENT_PROJECT_VERSION" = "6";
+				"CURRENT_PROJECT_VERSION" = "7";
 			};
 			"name" = "Release";
 		};
@@ -476,6 +511,12 @@
 				"B10000000000000000000013",
 				"B10000000000000000000014",
 				"9A52AF282C2F47FAA1D90754",
+				"F80000000000000000000002",
+				"F80000000000000000000005",
+				"F80000000000000000000007",
+				"F80000000000000000000009",
+				"F8000000000000000000000C",
+				"F8000000000000000000000D",
 			);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
@@ -505,6 +546,9 @@
 				"B2000000000000000000000E",
 				"B2000000000000000000000F",
 				"82103CFD1EDC4383AF297795",
+				"F70000000000000000000005",
+				"F70000000000000000000006",
+				"F70000000000000000000007",
 			);
 			"sourceTree" = "<group>";
 		};
@@ -548,6 +592,7 @@
 			"children" = (
 				"B20000000000000000000015",
 				"B20000000000000000000016",
+				"F7000000000000000000000A",
 			);
 			"sourceTree" = "<group>";
 		};
@@ -653,6 +698,11 @@
 				"B10000000000000000000021",
 				"B10000000000000000000022",
 				"B10000000000000000000023",
+				"F80000000000000000000004",
+				"F80000000000000000000006",
+				"F80000000000000000000008",
+				"F8000000000000000000000B",
+				"F8000000000000000000000F",
 			);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
@@ -883,6 +933,7 @@
 			"children" = (
 				"9DA8D91E3A2748558289E388",
 				"CDB722939355439A97144587",
+				"F70000000000000000000008",
 			);
 		};
 		"967F52291CD341E786A664BA" = {
@@ -896,14 +947,15 @@
 			"isa" = "XCBuildConfiguration";
 			"name" = "Debug";
 			"buildSettings" = {
+				"CODE_SIGN_ENTITLEMENTS" = "GrokiWidget/GrokiWidget.entitlements";
 				"APPLICATION_EXTENSION_API_ONLY" = "YES";
 				"CODE_SIGN_STYLE" = "Automatic";
-				"CURRENT_PROJECT_VERSION" = "6";
+				"CURRENT_PROJECT_VERSION" = "7";
 				"DEVELOPMENT_TEAM" = "7LGKCKMQCS";
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"INFOPLIST_FILE" = "GrokiWidget/Info.plist";
 				"INFOPLIST_KEY_CFBundleDisplayName" = "Groki";
-				"MARKETING_VERSION" = "1.0";
+				"MARKETING_VERSION" = "2.0";
 				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.mimascota.watchkitapp.GrokiWidget";
 				"PRODUCT_NAME" = "$(TARGET_NAME)";
 				"SDKROOT" = "watchos";
@@ -925,14 +977,15 @@
 			"isa" = "XCBuildConfiguration";
 			"name" = "Release";
 			"buildSettings" = {
+				"CODE_SIGN_ENTITLEMENTS" = "GrokiWidget/GrokiWidget.entitlements";
 				"APPLICATION_EXTENSION_API_ONLY" = "YES";
 				"CODE_SIGN_STYLE" = "Automatic";
-				"CURRENT_PROJECT_VERSION" = "6";
+				"CURRENT_PROJECT_VERSION" = "7";
 				"DEVELOPMENT_TEAM" = "7LGKCKMQCS";
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"INFOPLIST_FILE" = "GrokiWidget/Info.plist";
 				"INFOPLIST_KEY_CFBundleDisplayName" = "Groki";
-				"MARKETING_VERSION" = "1.0";
+				"MARKETING_VERSION" = "2.0";
 				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.mimascota.watchkitapp.GrokiWidget";
 				"PRODUCT_NAME" = "$(TARGET_NAME)";
 				"SDKROOT" = "watchos";
@@ -968,6 +1021,9 @@
 			"buildActionMask" = "2147483647";
 			"files" = (
 				"0FA097622BD6435AB408FB6D",
+				"F80000000000000000000003",
+				"F8000000000000000000000A",
+				"F80000000000000000000010",
 			);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};

@@ -7,7 +7,7 @@ Xcode genera los tamaños que utiliza cada dispositivo.
 Para regenerarlo desde la raíz del proyecto en un Mac con Xcode:
 
 ```sh
-xcrun swiftc -parse-as-library Shared/AssistantProtocol.swift GrokiWatch/GrokiCharacter.swift Tools/RenderAppIcon.swift -o /tmp/Groki-render-icon
+xcrun swiftc -parse-as-library Shared/AssistantProtocol.swift Shared/GrokiSettings.swift GrokiWatch/GrokiCharacter.swift Tools/RenderAppIcon.swift -o /tmp/Groki-render-icon
 /tmp/Groki-render-icon MiMascota/Assets.xcassets/AppIcon.appiconset/Groki.png GrokiWatch/Assets.xcassets/AppIcon.appiconset/Groki.png
 ```
 

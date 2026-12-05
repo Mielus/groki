@@ -69,11 +69,15 @@ struct VoiceReply: Codable, Sendable {
 }
 
 /// Conservative pause detection. No recording starts without a user's tap.
+/// With `stopsOnPause == false` (press-and-hold) only releasing or the 20 s cap ends it.
 struct VoiceActivityDetector: Sendable {
     enum Decision: Equatable { case keepRecording, finish, noSpeech }
     private(set) var heardVoice = false
     private var lastVoiceAt: TimeInterval = 0
     private var voicedSamples = 0
+    var stopsOnPause = true
+
+    init(stopsOnPause: Bool = true) { self.stopsOnPause = stopsOnPause }
 
     mutating func observe(decibels: Float, elapsed: TimeInterval) -> Decision {
         if decibels > -40 {
@@ -84,6 +88,7 @@ struct VoiceActivityDetector: Sendable {
             voicedSamples = 0
         }
         if elapsed >= 20 { return heardVoice ? .finish : .noSpeech }
+        guard stopsOnPause else { return .keepRecording }
         if heardVoice, elapsed - lastVoiceAt >= 2.0 { return .finish }
         if !heardVoice, elapsed >= 6 { return .noSpeech }
         return .keepRecording

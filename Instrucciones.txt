@@ -6,6 +6,38 @@ Necesitas un iPhone con iOS 17 o posterior y un Apple Watch enlazado con
 watchOS 10 o posterior. Las peticiones requieren conexión a Internet y tu
 asistente debe tener configurados su webhook y su canal de respuestas.
 
+GROKI 2 (VERSIÓN 2.0, COMPILACIÓN 7) · LO NUEVO
+
+- Mantén pulsado en cualquier parte de la pantalla principal, empieza a
+  hablar cuando notes la vibración y suelta para enviar. Un toque rápido
+  escucha sin mantener (una pausa de dos segundos termina) o detiene lo
+  que esté en marcha (grabación, espera o voz).
+- Modo walkie-talkie (Ajustes): activado, al soltar se envía; desactivado,
+  ves el texto y eliges Enviar, Repetir o Descartar.
+- Groki lee las respuestas en voz alta, en español de España, por los
+  AirPods si están conectados al reloj. Se puede apagar y cambiar la
+  velocidad. Vibra al llegar la respuesta (también se puede apagar).
+- Mientras Grok Bot trabaja verás cada paso bajo la carita, por ejemplo
+  «Buscando vuelos…». Toca ese recuadro para ver la lista de pasos.
+- Desliza hacia abajo: historial de conversaciones. Abre una y pulsa
+  Continuar esta conversación. Tras cuatro horas sin hablar empieza una
+  conversación nueva; también hay un botón Nueva conversación.
+- Desliza hacia arriba: atajos («¿Qué tengo hoy?», «Cartelera de hoy»,
+  «Recuérdame…»). Los que terminan en «…» te escuchan y añaden lo que
+  digas. Se editan en el iPhone, en Personalizar Groki.
+- Sin conexión, el mensaje queda en cola y se reenvía solo, en orden, en
+  cuanto vuelve la red y Groki está abierto. Caduca a las 24 horas.
+- Siri: «Habla con Groki». Apple Watch Ultra: Ajustes del reloj > Botón
+  Acción > Atajo > Habla con Groki. Doble toque (watchOS 11 o posterior,
+  Series 9 / Ultra 2 o posterior) pulsa el botón Hablar.
+- Colores de Groki: azul, turquesa, verde, morado, naranja y rosa.
+- La complicación muestra el ánimo de Groki y la última respuesta o el
+  paso actual. Al tocarla, Groki se abre escuchando.
+- La configuración de la versión 1 (webhook, clave y canal) se conserva.
+  El historial antiguo se convierte en la primera conversación.
+
+Para la rutina de Grok Bot (protocolo de pasos), consulta README.md.
+
 1. ABRIR E INSTALAR
 
 1) Haz doble clic en MiMascota.xcodeproj.
@@ -22,6 +54,15 @@ asistente debe tener configurados su webhook y su canal de respuestas.
    desde Aplicaciones disponibles si todavía no aparece en el reloj.
 8) Si Xcode pide activar Modo de desarrollador, sigue su indicación en
    Ajustes > Privacidad y seguridad del dispositivo y reinícialo.
+9) GRUPO DE APPS (para que la complicación muestre el ánimo y la última
+   respuesta). En Watch App y en GrokiWidget > Signing & Capabilities >
+   App Groups debe estar marcado group.com.example.mimascota.
+   Si cambias los identificadores, el grupo debe ser «group.» seguido del
+   identificador de MiMascota: cámbialo en GrokiWatch/GrokiWatch.entitlements,
+   GrokiWidget/GrokiWidget.entitlements y Shared/GrokiSnapshot.swift.
+   Con un equipo personal gratuito Xcode no permite App Groups: borra esa
+   capacidad en los dos targets. Todo funciona igual, pero la complicación
+   muestra la carita fija.
 
 El proyecto conserva el equipo de firma que ya había. Si Xcode dice que
 el identificador está ocupado, cambia los tres de forma coordinada:
@@ -104,20 +145,20 @@ PARA ESCRIBIR
    conserva el borrador mientras la app siga abierta.
 
 PARA LEER O ESCUCHAR
-- Groki está en silencio por defecto y nunca lee una respuesta solo.
+- Desde la versión 2, Groki lee cada respuesta en voz alta si «Leer
+  respuestas en voz alta» está activado (Ajustes, rueda dentada).
+  Un toque rápido sobre Groki o el botón Callar la detiene.
 - Toca el recuadro de la respuesta para leerla completa. Dentro, pulsa
-  Escuchar para oírla con voz española; sus ojos y su brillo se animan
+  Escuchar para oírla otra vez; sus ojos y su brillo se animan
   mientras habla, conservando la cara sin boca de la referencia.
-- Desliza hacia arriba sobre Groki, o pulsa los tres puntos y Conversación,
-  para ver las últimas diez frases.
-  Cada respuesta tiene su propio botón Escuchar.
-- Toca los tres puntos para abrir Ajustes. Detener voz corta
-  la reproducción. Al salir de Groki también se detiene la voz.
-- Si falla el envío, pulsa Reintentar cuando quieras. No hay colas ni
-  reenvíos automáticos. Enviar de nuevo crea una petición nueva.
+- Desliza hacia abajo sobre Groki, o pulsa el reloj con flecha, para ver
+  el historial de conversaciones. Cada respuesta tiene su botón Escuchar.
+- Al salir de Groki se detiene la voz.
+- Si el webhook rechaza el envío, pulsa Reintentar. Si no hay conexión,
+  el mensaje se queda en cola y se reenvía solo con el mismo replyId.
 - Si pasan tres minutos sin respuesta aparece:
   «Me está costando… te lo dejo en el chat».
-- Mientras esperas, Hablar cambia a Ver progreso. Puedes abrirlo y elegir
+- Mientras esperas, Hablar cambia a Pasos. Puedes abrirlo y elegir
   Dejar de esperar. Esto libera la app, pero no cancela la tarea ya enviada
   a Grok Bot. No se reenvía nada automáticamente.
 - El teclado permite preparar un borrador mientras llega la respuesta.
@@ -128,8 +169,10 @@ PONER LA CARITA EN LA ESFERA
 2) Busca Complicaciones, toca un hueco circular o rectangular compatible
    y elige Groki. Pulsa la corona para guardar.
 3) Toca la carita para abrir la app y hablar o escribir.
-También puedes añadir Groki a la pila de widgets del reloj. Es un acceso
-rápido estático; no muestra una respuesta ni consulta el canal por sí solo.
+También puedes añadir Groki a la pila de widgets del reloj. Muestra el
+ánimo y la última respuesta que recibió la app (se oculta con el reloj
+bloqueado; puedes desactivarlo en Ajustes > Respuesta en la esfera).
+No consulta el canal por sí sola.
 La hora de la esfera y sus otros datos permanecen a tu gusto.
 
 AVISOS CUANDO ESTÁS EN OTRA APP
@@ -247,3 +290,15 @@ Su instalación en el reloj está pendiente: el Mac no ha logrado establecer
 la conexión en los dos intentos realizados. El reloj puede seguir teniendo
 la compilación 4, que abre el selector de Apple. No se debe dar por probado
 el nuevo flujo hasta instalar la compilación 6 en el reloj y probar la voz.
+
+COMPILACIÓN 7 · GROKI 2
+
+Añade mantener pulsado para hablar, modo walkie-talkie, voz en español,
+pasos en directo, historial de conversaciones con conversationId, cola sin
+conexión, atajos, temas de color, App Intents (Siri y botón Acción),
+Doble toque y complicaciones con ánimo y última respuesta.
+Se ha preparado en un entorno sin macOS: la lógica compartida (protocolo,
+pasos, historial, cola y ajustes) se ha compilado y probado con Swift 6 en
+Linux (49 pruebas correctas), pero las pantallas SwiftUI, WatchKit,
+WidgetKit y App Intents NO se han compilado con xcodebuild. Hay que
+compilar en Xcode antes de dar esta versión por buena.

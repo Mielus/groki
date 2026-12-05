@@ -21,7 +21,10 @@ struct ContentView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     introduction
-                    if configurationStore.configuration != nil { voiceSetupCard }
+                    if configurationStore.configuration != nil {
+                        customizationLink
+                        voiceSetupCard
+                    }
                     if configurationStore.configuration == nil || editingConfiguration {
                         configurationFields
                         actions
@@ -61,7 +64,7 @@ struct ContentView: View {
     private var introduction: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 14) {
-                GrokiCharacter(state: connectionTest.isTesting ? .thinking : .idle)
+                GrokiCharacter(state: connectionTest.isTesting ? .thinking : .idle, theme: configurationStore.settings.theme)
                     .frame(width: 100, height: 100)
                     .background(Color(red: 0.015, green: 0.055, blue: 0.10), in: RoundedRectangle(cornerRadius: 30))
                 VStack(alignment: .leading, spacing: 3) {
@@ -77,7 +80,7 @@ struct ContentView: View {
                 .font(.largeTitle.bold())
             Text(configurationStore.configuration == nil
                  ? "Introduce los tres datos de tu asistente una sola vez. El iPhone los guardará de forma segura y se los pasará a tu Apple Watch."
-                 : "Tu conexión ya está guardada. Abre Groki en tu reloj, toca su carita y cuéntale lo que necesitas.")
+                 : "Tu conexión ya está guardada. Abre Groki en tu reloj, mantén pulsado, habla y suelta.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -100,19 +103,41 @@ struct ContentView: View {
                 }.frame(maxWidth: .infinity).padding(14)
             }
             .buttonStyle(.borderedProminent).disabled(enablingVoice)
-            Text("Solo tienes que dar permiso una vez. Después, toca la cara del reloj, habla y haz una pausa. El audio se convierte en texto dentro del iPhone cercano y se borra al terminar. Necesita Bluetooth o Wi-Fi y que no fuerces el cierre de Groki en el móvil.")
+            Text("Solo tienes que dar permiso una vez. Después, mantén pulsado Groki en el reloj, habla y suelta. El audio se convierte en texto dentro del iPhone cercano y se borra al terminar. Necesita Bluetooth o Wi-Fi y que no fuerces el cierre de Groki en el móvil.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
         .padding(22)
         .background(.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 26))
     }
 
+    private var customizationLink: some View {
+        NavigationLink {
+            CustomizationView()
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "paintpalette.fill")
+                    .font(.title2)
+                    .foregroundStyle(GrokiPalette(configurationStore.settings.theme).main)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Personalizar Groki").font(.headline)
+                    Text("Atajos, voz, walkie-talkie, color y vibración")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(.secondary)
+            }
+            .padding(20)
+            .background(.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 26))
+        }
+        .buttonStyle(.plain)
+    }
+
     private var connectedCard: some View {
         VStack(alignment: .leading, spacing: 18) {
             Label("CONEXIÓN GUARDADA", systemImage: "checkmark.shield.fill")
                 .font(.caption.bold()).tracking(1).foregroundStyle(accent)
-            Text("Un toque. Una conversación.").font(.title2.bold())
-            Text("Toca la cara para grabar tu frase. Las respuestas llegan en silencio; tú decides cuándo escucharlas.")
+            Text("Mantén pulsado. Habla. Suelta.").font(.title2.bold())
+            Text("Groki te contesta en voz alta y te enseña cada paso mientras trabaja. Puedes apagar la voz en Personalizar.")
                 .font(.subheadline).foregroundStyle(.secondary)
             Button {
                 guard let saved = configurationStore.configuration else { return }
@@ -246,7 +271,7 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 9) {
             Text("Después, abre Groki en el reloj.")
                 .font(.subheadline.bold())
-            Text("Toca su carita, dicta lo que necesitas y espera su respuesta. La prueba puede tardar hasta 3 minutos: mantén esta pantalla abierta.")
+            Text("Mantén pulsada su carita, habla y suelta. Desliza hacia abajo para ver el historial y hacia arriba para tus atajos. La prueba de conexión puede tardar hasta 3 minutos: mantén esta pantalla abierta.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             Text("La configuración se guarda en el llavero de cada dispositivo.")
@@ -315,6 +340,8 @@ private final class ConnectionTestModel: ObservableObject {
                 switch error {
                 case AssistantError.replyTimedOut:
                     message = "Me está costando… te lo dejo en el chat"
+                case AssistantError.offline:
+                    message = "No llego al webhook. Comprueba Internet y vuelve a probar."
                 case AssistantError.pollingFailed:
                     message = "No he podido leer la respuesta. Comprueba la conexión y vuelve a probar."
                 default:
